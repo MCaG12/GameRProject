@@ -35,10 +35,11 @@ interface Vector3dOperations
   GetVectorCrossProduct(Other : Vector3d) : Vector3d
 
   GetMannhattanDistance(Other : Vector3d) : Vector3d
+  GetDotProduct()
 }
 
 
-class Vector3d implements Vector3dOperations
+export default class Vector3d implements Vector3dOperations
 {
     private Vec : [number, number, number];
 
