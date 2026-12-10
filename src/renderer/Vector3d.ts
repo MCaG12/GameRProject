@@ -2,7 +2,43 @@ const c_i_XIndex = 0;
 const c_i_YIndex = 1;
 const c_i_ZIndex = 2;
 
-class Vector3d
+interface Vector3dOperations 
+{
+  GetX(): number;
+  SetX(p_n_NewXValue : number) : void 
+
+  GetY(): number;
+  SetY(p_n_NewYValue : number) : void 
+
+  GetZ(): number;
+  SetZ(p_n_NewZValue : number) : void 
+
+  AddToCurrent(Other : Vector3d) : void
+  AddToNew(Other : Vector3d) : Vector3d
+
+  SubtractToCurrent(Other : Vector3d) : void
+  SubtractToNew(Other : Vector3d) : Vector3d
+
+  MultiplyToCurrent(Other : Vector3d) : void
+  MultiplyToNew(Other : Vector3d) : Vector3d
+
+  DivideToCurrent(Other : Vector3d) : void
+  DivideToNew(Other : Vector3d) : Vector3d
+
+  invertVector() : void
+  isVectorEqual(Other : Vector3d) : boolean
+
+  isVectorDifferent(Other : Vector3d) : boolean
+  GetVectorLength() : number
+
+  NormalizeVector () : void
+  GetVectorCrossProduct(Other : Vector3d) : Vector3d
+
+  GetMannhattanDistance(Other : Vector3d) : Vector3d
+}
+
+
+class Vector3d implements Vector3dOperations
 {
     private Vec : [number, number, number];
 
@@ -143,9 +179,14 @@ class Vector3d
         this.Vec = InvertedResult
     }
 
-    compareVector(Other : Vector3d) : boolean
+    isVectorEqual(Other : Vector3d) : boolean
     {
         return ( ( this.GetX() == Other.GetX() ) && ( this.GetY() == Other.GetY() ) && ( this.GetZ() == Other.GetZ() ) );
+    }
+
+    isVectorDifferent(Other : Vector3d) : boolean
+    {
+        return ( ( this.GetX() != Other.GetX() ) || ( this.GetY() != Other.GetY() ) || ( this.GetZ() != Other.GetZ() ) );
     }
 
     GetVectorLength() : number
@@ -164,6 +205,36 @@ class Vector3d
         this.Vec = NormalizedResult;
     }
 
-    
+    GetVectorCrossProduct(Other : Vector3d) : Vector3d
+    {
+        let CrossProductResult : [number,number,number];
+
+        CrossProductResult = 
+        [
+            ( ( this.GetY() * Other.GetZ() ) - ( this.GetZ() * Other.GetY() ) ),
+            ( ( this.GetZ() * Other.GetX() ) - ( this.GetX() * Other.GetZ() ) ),
+            ( ( this.GetX() * Other.GetY() ) - ( this.GetY() * Other.GetX() ) )
+        ]
+
+        const Result = new Vector3d(CrossProductResult[c_i_XIndex], CrossProductResult[c_i_YIndex] , CrossProductResult[c_i_ZIndex]);
+
+        return Result;
+    }
+
+    GetMannhattanDistance(Other : Vector3d) : Vector3d
+    {
+        let MannhattanResult : [number,number,number];
+
+        MannhattanResult = 
+        [
+            Math.abs(this.GetX() - Other.GetX()), 
+            Math.abs(this.GetY() - Other.GetY()),
+            Math.abs(this.GetZ() - Other.GetZ())
+        ]
+
+        const Result = new Vector3d(MannhattanResult[c_i_XIndex], MannhattanResult[c_i_YIndex] , MannhattanResult[c_i_ZIndex]);
+
+        return Result;
+    }
 
 }
