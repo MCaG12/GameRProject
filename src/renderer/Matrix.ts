@@ -1,42 +1,45 @@
-interface MatrixOperations<T extends number>
+interface MatrixOperations
 {
     GetMatrixRows() : number;
     GetMatrixColumns() : number;
 
     GetMatrixIndexValue(
-        p_n_MatrixColumn : number, p_n_MatrixRow : number) : number;
+        p_n_MatrixRow : number, p_n_MatrixColumn : number) : number;
 
     SetMatrixIndexValue(
-        p_n_MatrixColumn : number, p_n_MatrixRow : number, p_a_Value : number
+        p_n_MatrixRow : number, p_n_MatrixColumn : number, p_a_Value : number
     ): void;
 
-    CheckMatricesSize( Other : Matrix<number> ) : void;
+    CheckMatricesSize( Other : Matrix) : void;
 
     //special one to overwrite matrixes MatrixData due to ts not having
     //overwriting for constructors
     LoadMatrixValue( Matrix : number[][] ) : void;
 
-    AddToCurrent(Other : Matrix <number> ) : void;
-    AddToNew(Other : Matrix <number> ) : Matrix <number>;
+    AddToCurrent(Other : Matrix ) : void;
+    AddToNew(Other : Matrix ) : Matrix;
 
-    SubtractToCurrent(Other : Matrix <number> ) : void;
-    SubtractToNew( Other : Matrix <number>  ) : Matrix <T>;
+    SubtractToCurrent(Other : Matrix ) : void;
+    SubtractToNew( Other : Matrix  ) : Matrix;
     
-    DivideToCurrent( Other : Matrix <number> ) : void;
-    DivideToNew( Other : Matrix <number>  ) : Matrix<T>;
+    DivideToCurrent( Other : Matrix ) : void;
+    DivideToNew( Other : Matrix  ) : Matrix;
 
-    MultiplyToCurrent( Other : Matrix <number>  ) : void;
-    MultiplyToNew( Other : Matrix <number> ) : Matrix<T>;
+    MultiplyToCurrent( Other : Matrix  ) : void;
+    MultiplyToNew( Other : Matrix ) : Matrix;
 
-    DivideMatrixByScalar( p_n_Scalar : T) : void;
+    DivideMatrixByScalar( p_n_Scalar : number) : void;
 
-    MultiplyMatrixByScalar (p_n_Scalar : T) : void;
+    MultiplyMatrixByScalar (p_n_Scalar : number) : void;
 
-    TransposeMatrix
+    TransposeMatrix() : void;
+    InverseMatrix()   : void;
+
+    Multiply4x4Matrices( Other : Matrix ) : Matrix;
 }
 
 
-class Matrix <T extends number> implements MatrixOperations<T>
+export default class Matrix implements MatrixOperations
 {
    
     private MatrixRows : number;
@@ -79,13 +82,15 @@ class Matrix <T extends number> implements MatrixOperations<T>
         return this.MatrixData[p_n_MatrixRow][p_n_MatrixColumn];
     };
 
-    SetMatrixIndexValue(
-        p_n_MatrixColumn : number, p_n_MatrixRow : number, p_a_Value : T): void
+    SetMatrixIndexValue
+    (
+        p_n_MatrixColumn : number, p_n_MatrixRow : number, p_a_Value : number
+    ): void
     {
         this.MatrixData[p_n_MatrixRow][p_n_MatrixColumn] = p_a_Value;
     }
 
-    CheckMatricesSize( Other : Matrix<T> ) : void
+    CheckMatricesSize( Other : Matrix ) : void
     {
         if( 
             ( this.GetMatrixColumns() != Other.GetMatrixColumns() ) ||
@@ -101,7 +106,7 @@ class Matrix <T extends number> implements MatrixOperations<T>
         this.MatrixData = Matrix;
     }
 
-    AddToCurrent(Other : Matrix <T> ) : void
+    AddToCurrent(Other : Matrix ) : void
     {   
         this.CheckMatricesSize(Other);
 
@@ -114,7 +119,7 @@ class Matrix <T extends number> implements MatrixOperations<T>
         }
     }
 
-    AddToNew(Other : Matrix <T> ) : Matrix <T>
+    AddToNew(Other : Matrix  ) : Matrix 
     {
         this.CheckMatricesSize(Other);
 
@@ -134,14 +139,14 @@ class Matrix <T extends number> implements MatrixOperations<T>
         }
 
         const Result = 
-            new Matrix<number>(this.GetMatrixRows(), this.GetMatrixRows(), 0);
+            new Matrix(this.GetMatrixRows(), this.GetMatrixRows(), 0);
 
         this.LoadMatrixValue(NewMatrix);
 
         return Result;
     }
 
-    SubtractToCurrent( Other : Matrix <number> ) : void
+    SubtractToCurrent( Other : Matrix ) : void
     {   
         this.CheckMatricesSize(Other);
 
@@ -154,7 +159,7 @@ class Matrix <T extends number> implements MatrixOperations<T>
         }
     }
 
-    SubtractToNew( Other : Matrix <number> ) : Matrix <T>
+    SubtractToNew( Other : Matrix ) : Matrix
     {
         this.CheckMatricesSize(Other);
 
@@ -174,14 +179,14 @@ class Matrix <T extends number> implements MatrixOperations<T>
         }
 
         const Result = 
-            new Matrix<number>(this.GetMatrixRows(), this.GetMatrixRows(), 0);
+            new Matrix(this.GetMatrixRows(), this.GetMatrixRows(), 0);
 
         this.LoadMatrixValue(NewMatrix);
 
         return Result;
     }
 
-    DivideToCurrent( Other : Matrix <number> ) : void
+    DivideToCurrent( Other : Matrix ) : void
     {   
         this.CheckMatricesSize(Other);
 
@@ -194,7 +199,7 @@ class Matrix <T extends number> implements MatrixOperations<T>
         }
     }
 
-    DivideToNew( Other : Matrix <number>  ) : Matrix<T>
+    DivideToNew( Other : Matrix  ) : Matrix
     {
         this.CheckMatricesSize(Other);
 
@@ -214,14 +219,14 @@ class Matrix <T extends number> implements MatrixOperations<T>
         }
 
         const Result = 
-            new Matrix<number>(this.GetMatrixRows(), this.GetMatrixRows(), 0);
+            new Matrix(this.GetMatrixRows(), this.GetMatrixRows(), 0);
 
         this.LoadMatrixValue(NewMatrix);
 
         return Result;
     }
 
-    MultiplyToCurrent( Other : Matrix <number>  ) : void
+    MultiplyToCurrent( Other : Matrix  ) : void
     {   
         this.CheckMatricesSize(Other);
 
@@ -234,7 +239,7 @@ class Matrix <T extends number> implements MatrixOperations<T>
         }
     }
 
-    MultiplyToNew( Other : Matrix <number> ) : Matrix<T>
+    MultiplyToNew( Other : Matrix ) : Matrix
     {
         this.CheckMatricesSize(Other);
 
@@ -254,14 +259,14 @@ class Matrix <T extends number> implements MatrixOperations<T>
         }
 
         const Result = 
-            new Matrix<number>(this.GetMatrixRows(), this.GetMatrixRows(), 0);
+            new Matrix(this.GetMatrixRows(), this.GetMatrixRows(), 0);
 
         this.LoadMatrixValue(NewMatrix);
 
         return Result;
     }
 
-    DivideMatrixByScalar( p_n_Scalar : T) : void
+    DivideMatrixByScalar( p_n_Scalar : number) : void
     {
         for(let y = 0 ; y < this.GetMatrixRows(); y++)
         {
@@ -272,7 +277,7 @@ class Matrix <T extends number> implements MatrixOperations<T>
         }
     }
 
-    MultiplyMatrixByScalar( p_n_Scalar : T) : void
+    MultiplyMatrixByScalar( p_n_Scalar : number) : void
     {
         for(let y = 0 ; y < this.GetMatrixRows(); y++)
         {
@@ -281,6 +286,91 @@ class Matrix <T extends number> implements MatrixOperations<T>
                 this.MatrixData[y][x] *= p_n_Scalar;
             }
         }
+    }
+
+    TransposeMatrix() : void
+    {
+        const TransposedRows    = this.GetMatrixColumns();
+        const TransposedColumns = this.GetMatrixRows();
+
+        let TransposedMatrix : number[][] = 
+            Array.from
+            (
+                { length: TransposedRows}, 
+                () => new Array(TransposedColumns).fill(0)
+            );
+        
+        for( let y = 0; y < this.GetMatrixRows(); y++)
+        {
+            for(let x = 0; x < this.GetMatrixColumns(); x++)
+            {
+                TransposedMatrix[x][y] = this.GetMatrixIndexValue(y,x);
+            }
+        }
+
+        this.MatrixRows    = TransposedRows;
+        this.MatrixColumns = TransposedColumns;
+        this.MatrixData    = TransposedMatrix;
+
+    }
+
+    InverseMatrix()   : void
+    {
+        for(let y = 0; y < this.GetMatrixRows(); y++)
+        {
+            for(let x = 0; x < this.GetMatrixColumns(); x++)
+            {
+                this.SetMatrixIndexValue
+                (   y, x, 
+                    ( this.GetMatrixIndexValue(y, x) * -1 )
+                )
+            }   
+        }
+    }
+
+    Multiply4x4Matrices( Other : Matrix ) : Matrix
+    {
+        //ENSURE THE MATRICES ARE 4X4
+        
+        if
+        ( 
+            (this.GetMatrixColumns() != 4 && this.GetMatrixRows() != 4) && 
+            (Other.GetMatrixColumns() != 4 && Other.GetMatrixRows() != 4 )
+        )
+        {
+            throw new Error
+            ("Both matrices must be 4x4 for a 4x4 multiplication to occur!")
+        }
+
+        let MultipliedMatrix :number[][] = 
+        Array.from(
+            { length: 4}, 
+            () => new Array<number>(4).fill(0)
+        );
+
+        for(let y = 0; y < 4; y++)
+        {
+            for( let x = 0; x < 4; x++)
+            {
+                let Sum : number = 0;
+                for (let k = 0; k < 4; k++) 
+                {
+                    Sum +=  
+                        (
+                            this.GetMatrixIndexValue(y,k) * 
+                            Other.GetMatrixIndexValue(k,x)
+                        );
+                    MultipliedMatrix[y][x]  = Sum;
+                }
+            }   
+            
+        }
+
+        let Result : Matrix = new Matrix(4,4,0);
+        Result.LoadMatrixValue(MultipliedMatrix);
+
+        return Result;
+
     }
 
 }
