@@ -1,3 +1,7 @@
+import Vector3d from "./Vector3d";
+import Vector4d from "./Vector4d";
+
+
 interface MatrixOperations
 {
     GetMatrixRows() : number;
@@ -36,6 +40,9 @@ interface MatrixOperations
     InverseMatrix()   : void;
 
     Multiply4x4Matrices( Other : Matrix ) : Matrix;
+    MovePoint ( Point : Vector3d ) : Vector3d;
+    GetVector4d ( Point : Vector3d ) :Vector4d;
+
 }
 
 
@@ -84,7 +91,7 @@ export default class Matrix implements MatrixOperations
 
     SetMatrixIndexValue
     (
-        p_n_MatrixColumn : number, p_n_MatrixRow : number, p_a_Value : number
+        p_n_MatrixRow : number, p_n_MatrixColumn : number, p_a_Value : number
     ): void
     {
         this.MatrixData[p_n_MatrixRow][p_n_MatrixColumn] = p_a_Value;
@@ -331,7 +338,6 @@ export default class Matrix implements MatrixOperations
     Multiply4x4Matrices( Other : Matrix ) : Matrix
     {
         //ENSURE THE MATRICES ARE 4X4
-        
         if
         ( 
             (this.GetMatrixColumns() != 4 && this.GetMatrixRows() != 4) && 
@@ -370,7 +376,72 @@ export default class Matrix implements MatrixOperations
         Result.LoadMatrixValue(MultipliedMatrix);
 
         return Result;
+    }
 
+    MovePoint ( Point : Vector3d ) : Vector3d
+    {
+        //ENSURE MATRIX IS 4x4
+        if
+        ( 
+            (this.GetMatrixColumns() != 4 || this.GetMatrixRows() != 4) 
+        )
+        {
+            throw new Error
+            ("Both matrices must be 4x4 for a 4x4 multiplication to occur!")
+        }
+        
+        const X = 
+        (this.GetMatrixIndexValue(0,0) * Point.GetX()) + (this.GetMatrixIndexValue(0,1) * Point.GetY()) +  
+        (this.GetMatrixIndexValue(0,2) * Point.GetZ()) + (this.GetMatrixIndexValue(0,3) * 1);
+
+        const Y = 
+        (this.GetMatrixIndexValue(1,0) * Point.GetX()) + (this.GetMatrixIndexValue(1,1) * Point.GetY()) +  
+        (this.GetMatrixIndexValue(1,2)* Point.GetZ()) + (this.GetMatrixIndexValue(1,3) * 1);
+
+        const Z =
+        (this.GetMatrixIndexValue(2,0) * Point.GetX()) + (this.GetMatrixIndexValue(2,1) * Point.GetY()) +  
+        (this.GetMatrixIndexValue(2,2) * Point.GetZ()) + (this.GetMatrixIndexValue(2,3) * 1);
+
+        const W = 
+        (this.GetMatrixIndexValue(3,0) * Point.GetX()) + (this.GetMatrixIndexValue(3,1) * Point.GetY()) +  
+        (this.GetMatrixIndexValue(3,2) * Point.GetZ()) + (this.GetMatrixIndexValue(3,3) * 1);
+    
+        const result : Vector3d = new Vector3d( X/W, Y/W, Z/W );
+
+        return result;
+    }
+
+    GetVector4d ( Point : Vector3d ) :Vector4d
+    {
+        //ENSURE MATRIX IS 4x4
+        if
+        ( 
+            (this.GetMatrixColumns() != 4 || this.GetMatrixRows() != 4) 
+        )
+        {
+            throw new Error
+            ("Both matrices must be 4x4 for a 4x4 multiplication to occur!")
+        }
+
+        const X = 
+        (this.GetMatrixIndexValue(0,0) * Point.GetX()) + (this.GetMatrixIndexValue(0,1) * Point.GetY()) +  
+        (this.GetMatrixIndexValue(0,2) * Point.GetZ()) + (this.GetMatrixIndexValue(0,3) * 1);
+
+        const Y = 
+        (this.GetMatrixIndexValue(1,0) * Point.GetX()) + (this.GetMatrixIndexValue(1,1) * Point.GetY()) +  
+        (this.GetMatrixIndexValue(1,2)* Point.GetZ()) + (this.GetMatrixIndexValue(1,3) * 1);
+
+        const Z =
+        (this.GetMatrixIndexValue(2,0) * Point.GetX()) + (this.GetMatrixIndexValue(2,1) * Point.GetY()) +  
+        (this.GetMatrixIndexValue(2,2) * Point.GetZ()) + (this.GetMatrixIndexValue(2,3) * 1);
+
+        const W = 
+        (this.GetMatrixIndexValue(3,0) * Point.GetX()) + (this.GetMatrixIndexValue(3,1) * Point.GetY()) +  
+        (this.GetMatrixIndexValue(3,2) * Point.GetZ()) + (this.GetMatrixIndexValue(3,3) * 1);
+
+        const result : Vector4d = { x: X, y: Y, z: Z, w: W};
+        
+        return result;
     }
 
 }
