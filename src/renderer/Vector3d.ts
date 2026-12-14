@@ -35,7 +35,7 @@ interface Vector3dOperations
   GetVectorCrossProduct(Other : Vector3d) : Vector3d
 
   GetMannhattanDistance(Other : Vector3d) : Vector3d
-  GetDotProduct()
+  GetDotProduct( Other: Vector3d ): number;
 }
 
 
@@ -238,4 +238,9 @@ export default class Vector3d implements Vector3dOperations
         return Result;
     }
 
+    GetDotProduct( Other: Vector3d ): number
+    {
+        const result = ( this.GetX() * Other.GetX() ) + ( this.GetY() * Other.GetY() ) + ( this.GetZ() * Other.GetZ() );
+        return result;
+    }
 }
