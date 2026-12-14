@@ -16,17 +16,94 @@ interface TransformOperations
 
 class Translation implements TransformOperations 
 {
+    private Position : Vector3d;
+    private Rotation : Vector3d;
+    private Scale : Vector3d;
 
     GetIdentityMatrix() : Matrix
     {
-        
+        const result : Matrix = new Matrix(4,4,0);
+
+        result.SetMatrixIndexValue(0,0,1);
+        result.SetMatrixIndexValue(1,1,1);
+        result.SetMatrixIndexValue(2,2,1);
+        result.SetMatrixIndexValue(3,3,1);
+      
+        return result;
     }
 
-    GetTranslationMatrix( p_Translation : Vector3d ) : Matrix;
-    GetScaleMatrix( p_Scale : Vector3d  ) : Matrix;
-    GetRotationX( p_n_Degrees : number ) : Matrix;
-    GetRotationY( p_n_Degrees : number ) : Matrix;
-    GetRotationZ( p_n_Degrees : number ) : Matrix;
-    GetModelMatrix() : Matrix;
+    GetTranslationMatrix( p_Position : Vector3d ) : Matrix
+    {
+        const result : Matrix = this.GetIdentityMatrix();
+
+        result.SetMatrixIndexValue(0,3, p_Position.GetX() );
+        result.SetMatrixIndexValue(1,3, p_Position.GetY() );
+        result.SetMatrixIndexValue(2,3, p_Position.GetZ() );
+
+        return result;
+    }
+
+    GetScaleMatrix( p_Scale : Vector3d  ) : Matrix
+    {
+        const result : Matrix = this.GetIdentityMatrix();
+
+        result.SetMatrixIndexValue(0,0, p_Scale.GetX() );
+        result.SetMatrixIndexValue(1,1, p_Scale.GetY() );
+        result.SetMatrixIndexValue(2,2, p_Scale.GetZ() );
+
+        return result;
+    }
+
+    GetRotationX( p_n_Degrees : number ) : Matrix
+    {
+        const result : Matrix = this.GetIdentityMatrix();
+        const DegreesRad = p_n_Degrees / Math.PI;
+
+        result.SetMatrixIndexValue(1,1, Math.cos(DegreesRad) );
+        result.SetMatrixIndexValue(1,2, -Math.sin(DegreesRad));
+        result.SetMatrixIndexValue(2,1, Math.sin(DegreesRad) );
+        result.SetMatrixIndexValue(2,2, Math.cos(DegreesRad) );
+
+        return result;
+    }
+
+    GetRotationY( p_n_Degrees : number ) : Matrix
+    {
+        const result : Matrix = this.GetIdentityMatrix();
+        const DegreesRad = p_n_Degrees / Math.PI;
+
+        result.SetMatrixIndexValue(0,0, Math.cos(DegreesRad) );
+        result.SetMatrixIndexValue(0,2, Math.sin(DegreesRad));
+        result.SetMatrixIndexValue(2,0, -Math.sin(DegreesRad) );
+        result.SetMatrixIndexValue(2,2, Math.cos(DegreesRad) );
+
+        return result;
+    }
+
+    GetRotationZ( p_n_Degrees : number ) : Matrix
+    {
+        const result : Matrix = this.GetIdentityMatrix();
+        const DegreesRad = p_n_Degrees / Math.PI;
+
+        result.SetMatrixIndexValue(0,0, Math.cos(DegreesRad) );
+        result.SetMatrixIndexValue(0,1, -Math.sin(DegreesRad));
+        result.SetMatrixIndexValue(1,0, Math.sin(DegreesRad) );
+        result.SetMatrixIndexValue(1,1, Math.cos(DegreesRad) );
+
+        return result;
+    }
+
+    GetModelMatrix() : Matrix
+    {
+        const WorldPosition : Matrix = this.GetTranslationMatrix(this.Position);
+        const WorldScale : Matrix = this.GetScaleMatrix(this.Scale);
+        const Rotation : Matrix = this.GetRotationY(this.Rotation.GetY())
+                                        .Multiply4x4Matrices(this.GetRotationX(this.Rotation.GetX()))
+                                        .Multiply4x4Matrices(this.GetRotationZ(this.Rotation.GetZ()));
+        
+        let result : Matrix = WorldPosition.Multiply4x4Matrices(Rotation).Multiply4x4Matrices(WorldScale);
+
+        return result;
+    }
 
 }
