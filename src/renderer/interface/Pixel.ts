@@ -1,4 +1,4 @@
-interface Pixel
+export default interface Pixel
 {
     Red : number;
     Blue : number;
