@@ -1,4 +1,4 @@
-import Pixel from "./interface/Pixel";
+import type Pixel from "./interface/Pixel";
 
 
 interface DisplayOperations
@@ -12,7 +12,7 @@ interface DisplayOperations
     ) : void;
 };
 
-class Display implements DisplayOperations
+export default class Display implements DisplayOperations
 {
     private Width : number;
     private Height : number;
@@ -61,7 +61,7 @@ class Display implements DisplayOperations
         )
         {
             throw new 
-            Error("Invalid Coordinates informed!")
+            Error(`Invalid Coordinates informed! X: ${p_n_X} Y: ${p_n_Y} ` )
         }
 
         this.PixelBuffer

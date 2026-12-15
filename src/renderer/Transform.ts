@@ -14,7 +14,7 @@ interface TransformOperations
 
 }
 
-class Translation implements TransformOperations 
+export default class Translation implements TransformOperations 
 {
     private Position : Vector3d;
     private Rotation : Vector3d;

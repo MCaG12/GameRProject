@@ -1,122 +1,78 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
+import {PixelGridCreator, Present} from './FrontEndComponents/PixelGridCreator'
+import { useEffect, useMemo, useRef } from 'react';
+import type GlobalStates from './FrontEndComponents/interface/GlobalStates';
+import HandleGameProcess from './FrontEndComponents/functions/HandleGameProcess';
+import HandleGameInitialization from './FrontEndComponents/functions/HandleGameInitialization';
+
+
 function App() {
-  const [count, setCount] = useState(0)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  const game = useMemo(() => ({ t: 0 }), []);
+
+  const GlobalInfo : GlobalStates = 
+  useMemo(() => HandleGameInitialization(), []);
+
+  useEffect(() => {
+
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      GlobalInfo.LastKeyPressed = e.key.toLowerCase();
+    }
+
+    const handleKeyUp = () => {
+      GlobalInfo.LastKeyPressed = "";
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('keyup', handleKeyUp)
+
+    const update = () => {
+      game.t++
+      HandleGameProcess(GlobalInfo);
+    }
+
+    let last = performance.now()
+    let acc = 0
+    let raf = 0
+
+    const frame = (now: number) => {
+      acc += Math.min(now - last, 250)
+      last = now
+      while (acc >= GlobalInfo.GameStep) {
+        update()
+        acc -= GlobalInfo.GameStep
+      }
+      Present(ctx, GlobalInfo.PixelBuffer.GetPixelBuffer(), GlobalInfo.GridWidth, GlobalInfo.GridHeight)
+      raf = requestAnimationFrame(frame)
+    }
+    raf = requestAnimationFrame(frame)
+
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [GlobalInfo.PixelBuffer, game])
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <div style={{width: '100wh', height: '100vh', backgroundColor:"red"}}>
+        <PixelGridCreator 
+          p_n_Cols={GlobalInfo.GridHeight} 
+          p_n_Rows={GlobalInfo.GridWidth} 
+          p_n_PixelSize={2} 
+          p_CanvasRef={canvasRef} 
+          p_b_Tilted={false} 
+        />
+      </div>
     </>
-  )
+  );
 }
 
 export default App
