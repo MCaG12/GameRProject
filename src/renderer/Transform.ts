@@ -20,6 +20,13 @@ class Translation implements TransformOperations
     private Rotation : Vector3d;
     private Scale : Vector3d;
 
+    constructor(p_Position : Vector3d, p_Rotation : Vector3d, p_Scale : Vector3d)
+    {
+        this.Rotation = p_Rotation;
+        this.Position = p_Position;
+        this.Scale = p_Scale;
+    }
+
     GetIdentityMatrix() : Matrix
     {
         const result : Matrix = new Matrix(4,4,0);
