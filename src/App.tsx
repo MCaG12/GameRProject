@@ -1,76 +1,113 @@
 import './App.css'
 
 import {PixelGridCreator, Present} from './FrontEndComponents/PixelGridCreator'
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type GlobalStates from './FrontEndComponents/interface/GlobalStates';
 import HandleGameProcess from './FrontEndComponents/functions/HandleGameProcess';
 import HandleGameInitialization from './FrontEndComponents/functions/HandleGameInitialization';
 
 
 function App() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const game = useMemo(() => ({ t: 0 }), []);
+    const game = useMemo(() => ({ t: 0 }), []);
 
-  const GlobalInfo : GlobalStates = 
-  useMemo(() => HandleGameInitialization(), []);
+    const [GlobalInfo, setGlobalInfo] = useState<GlobalStates | null>(null);
+    const [GameLoaded, setGameLoaded] = useState(false);
 
-  useEffect(() => {
+    // Initialize game
+    useEffect(() => {
+        let cancelled = false;
 
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
+        async function InitializeGame() {
+            const result = await HandleGameInitialization();
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      GlobalInfo.LastKeyPressed = e.key.toLowerCase();
-    }
+            if (cancelled) return;
 
-    const handleKeyUp = () => {
-      GlobalInfo.LastKeyPressed = "";
-    }
+            setGlobalInfo(result);
+            setGameLoaded(true);
+        }
 
-    window.addEventListener('keydown', handleKeyDown)
-    window.addEventListener('keyup', handleKeyUp)
+        InitializeGame();
 
-    const update = () => {
-      game.t++
-      HandleGameProcess(GlobalInfo);
-    }
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
-    let last = performance.now()
-    let acc = 0
-    let raf = 0
+    // Game loop
+    useEffect(() => {
+        if (!GameLoaded || !GlobalInfo) return;
 
-    const frame = (now: number) => {
-      acc += Math.min(now - last, 250)
-      last = now
-      while (acc >= GlobalInfo.GameStep) {
-        update()
-        acc -= GlobalInfo.GameStep
-      }
-      Present(ctx, GlobalInfo.PixelBuffer.GetPixelBuffer(), GlobalInfo.GridWidth, GlobalInfo.GridHeight)
-      raf = requestAnimationFrame(frame)
-    }
-    raf = requestAnimationFrame(frame)
+        const canvas = canvasRef.current;
+        if (!canvas) return;
 
-    return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [GlobalInfo.PixelBuffer, game])
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const handleKeyDown = (e: KeyboardEvent) => {
+            GlobalInfo.LastKeyPressed = e.key.toLowerCase();
+        };
+
+        const handleKeyUp = () => {
+            GlobalInfo.LastKeyPressed = "";
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('keyup', handleKeyUp);
+
+        const update = () => {
+            game.t++;
+            HandleGameProcess(GlobalInfo);
+        };
+
+        let last = performance.now();
+        let acc = 0;
+        let raf = 0;
+
+        const frame = (now: number) => {
+            acc += Math.min(now - last, 250);
+            last = now;
+
+            while (acc >= GlobalInfo.GameStep) {
+                update();
+                acc -= GlobalInfo.GameStep;
+            }
+
+            Present(
+                ctx,
+                GlobalInfo.PixelBuffer.GetPixelBuffer(),
+                GlobalInfo.GridWidth,
+                GlobalInfo.GridHeight
+            );
+
+            raf = requestAnimationFrame(frame);
+        };
+
+        raf = requestAnimationFrame(frame);
+
+        return () => {
+            cancelAnimationFrame(raf);
+
+            window.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('keyup', handleKeyUp);
+        };
+
+    }, [GameLoaded, GlobalInfo, game]);
 
   return (
     <>
-      <div style={{width: '100wh', height: '100vh', backgroundColor:"red"}}>
-        <PixelGridCreator 
-          p_n_Cols={GlobalInfo.GridHeight} 
-          p_n_Rows={GlobalInfo.GridWidth} 
-          p_n_PixelSize={2} 
-          p_CanvasRef={canvasRef} 
-          p_b_Tilted={false} 
-        />
-      </div>
+      { GlobalInfo != null && 
+        <div style={{width: '100wh', height: '100vh', backgroundColor:"red"}}>
+          <PixelGridCreator 
+            p_n_Cols={GlobalInfo.GridHeight} 
+            p_n_Rows={GlobalInfo.GridWidth} 
+            p_n_PixelSize={1} 
+            p_CanvasRef={canvasRef} 
+            p_b_Tilted={false} 
+          />
+        </div>
+      }
     </>
   );
 }

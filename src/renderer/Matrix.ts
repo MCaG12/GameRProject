@@ -1,5 +1,5 @@
 import Vector3d from "./Vector3d";
-import Vector4d from "./interface/Vector4d";
+import type Vector4d from "./interface/Vector4d";
 
 
 interface MatrixOperations

@@ -1,6 +1,6 @@
 import  Matrix  from "../../../src/renderer/Matrix";
 import  Vector3d  from "../../../src/renderer/Vector3d";
-import  Vector4d  from "../../../src/renderer/Vector4d";
+import  type Vector4d  from "../../../src/renderer/Vector4d";
 
 describe('TransposeMatrix()', () => {
 

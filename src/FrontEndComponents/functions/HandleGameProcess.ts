@@ -1,12 +1,16 @@
 import type GlobalStates from "../interface/GlobalStates";
+import handleDrawScene from "./HandleDrawScene";
 import handleInput from "./handleInput";
 
 
 export default function HandleGameProcess(p_GlobalStates : GlobalStates)
 {
     
+    //handling player inputs
     if(p_GlobalStates.LastKeyPressed != "") 
         handleInput(p_GlobalStates);
 
-    // draw into PixelBuffer here
+    // drawing into PixelBuffer 
+    handleDrawScene(p_GlobalStates);
+    
 }

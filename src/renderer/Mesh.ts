@@ -1,7 +1,5 @@
-import { createReadStream } from "node:fs";
-import Triangle from "./interface/triangle";
-import Vertice from "./interface/vertice";
-import { createInterface } from "node:readline";
+import type Triangle from "./interface/triangle";
+import Vector3d from "./Vector3d";
 
 const c_s_vertice = 'v';
 const c_s_face    = 'f';
@@ -18,33 +16,34 @@ const c_thirdFaceIndex = 2; // begin the face loop on the end of the first polyg
 interface MeshOperations
 {
     LoadOBJModelFile(p_s_ModelFile : string) : void;
-    GetMeshVertices() : Vertice[];
+    GetMeshVertices() : Vector3d[];
     GetMeshTriangles() : Triangle[];
 }
 
 
 export default class Mesh implements MeshOperations
 {
-    private Vertices :Vertice[];
+    private Vertices :Vector3d[];
     private Triangles :Triangle[];
 
-    constructor(  )
+    constructor()
     {
         this.Triangles = [];
         this.Vertices  = [];
     }
 
-    async LoadOBJModelFile(p_s_ModelFile : string) : Promise<void>
+    async LoadOBJModelFile(p_s_ModelFile: string) : Promise<void>
     {
-        const fileStream = createReadStream(p_s_ModelFile, { encoding: 'utf8' });
+        const response = await fetch(p_s_ModelFile);
 
-        const rl = createInterface
-        ({
-            input: fileStream,
-            crlfDelay: Infinity, 
-        });
+        if (!response.ok)
+            throw new Error(`Failed to load OBJ: ${response.status}`);
 
-        for await (const line of rl) 
+        const fileContent = await response.text();
+
+        const lines = fileContent.split(/\r?\n/);
+
+        for await (const line of lines) 
         {
             const LineType = line[0];
             
@@ -55,12 +54,8 @@ export default class Mesh implements MeshOperations
                 .substring(c_RestOfLineInfoAfterTypeAndEmptySpace, line.length)
                 .split(' ');
 
-                const vertice : Vertice = 
-                {
-                    n_verticeIndex0 : Number(LineInfo[c_VerticeIndexZero]),
-                    n_verticeIndex1 : Number(LineInfo[c_VerticeIndexOne]),
-                    n_verticeIndex2 : Number(LineInfo[c_VerticeIndexTwo])
-                };
+                const vertice :Vector3d = new Vector3d(Number(LineInfo[c_VerticeIndexZero]), Number(LineInfo[c_VerticeIndexOne]), Number(LineInfo[c_VerticeIndexTwo])) 
+
 
                 this.Vertices.push(vertice);
 
@@ -90,7 +85,7 @@ export default class Mesh implements MeshOperations
         }
     }
 
-    GetMeshVertices() : Vertice[]
+    GetMeshVertices() : Vector3d[]
     {
         return this.Vertices;
     }

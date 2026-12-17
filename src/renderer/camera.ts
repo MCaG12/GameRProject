@@ -19,7 +19,7 @@ interface CameraOperations
     GetViewMatrix() : Matrix;
 };
 
-class Camera implements CameraOperations
+export default class Camera implements CameraOperations
 {
     private CameraYaw : number;
     private CameraPitch : number;

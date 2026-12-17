@@ -1,0 +1,76 @@
+import type Pixel from "../../renderer/interface/Pixel";
+import type SceneObject from "../../renderer/interface/SceneObject";
+import type Triangle from "../../renderer/interface/triangle";
+import type Vector4d from "../../renderer/interface/Vector4d";
+import type Matrix from "../../renderer/Matrix";
+import type Mesh from "../../renderer/Mesh";
+import Vector3d from "../../renderer/Vector3d";
+import type GlobalStates from "../interface/GlobalStates";
+
+export default function handleDrawObject( p_CurrentSceneObject: SceneObject, p_GlobalStates : GlobalStates)
+{
+    const ObjectMesh : Mesh = p_CurrentSceneObject.ObjectMesh;
+
+    const MoveObjectToWorldPosition : Matrix =  p_CurrentSceneObject.ObjectTransform.GetModelMatrix();
+    const MoveObjectToCameraWorld : Matrix = p_GlobalStates.Camera.GetViewMatrix();
+    const PutObjectInScale  : Matrix = p_GlobalStates.Camera.GetProjectionMatrix();
+
+    const PutObjectInCamerasWorld : Matrix = PutObjectInScale.Multiply4x4Matrices(MoveObjectToCameraWorld.Multiply4x4Matrices(MoveObjectToWorldPosition));
+    
+    const ObjectVertices  : Vector3d[] = ObjectMesh.GetMeshVertices();
+    const ObjectTriangles : Triangle[] = ObjectMesh.GetMeshTriangles();
+
+    let VerticesInCameraWorld : Vector4d[] = Array.from( {length: ObjectVertices.length} ) ;
+    let VerticesInWorld       : Vector3d[] = Array.from( {length: ObjectVertices.length} ) ;
+
+    for(let i = 0; i < ObjectVertices.length; i++)
+    {
+        VerticesInCameraWorld[i] = PutObjectInCamerasWorld.GetVector4d( ObjectVertices[i]) ;
+        
+        const VerticesToWorldPosition : Vector4d  =  MoveObjectToWorldPosition.GetVector4d( ObjectVertices[i] ) ;
+        VerticesInWorld[i] = 
+            new Vector3d( 
+                (VerticesToWorldPosition.x / VerticesToWorldPosition.w), 
+                (VerticesToWorldPosition.y / VerticesToWorldPosition.w), 
+                (VerticesToWorldPosition.z / VerticesToWorldPosition.w) 
+            ) 
+        
+    }
+
+    for(let i = 0; i < ObjectTriangles.length; i++)
+    {
+        const CurrentTriangleFace :Triangle = ObjectTriangles[i];
+
+        const CameraWorldPositionVertice0 :Vector4d = VerticesInCameraWorld[CurrentTriangleFace.VerticeTriangle0];
+        const CameraWorldPositionVertice1 :Vector4d = VerticesInCameraWorld[CurrentTriangleFace.VerticeTriangle1];
+        const CameraWorldPositionVertice2 : Vector4d = VerticesInCameraWorld[CurrentTriangleFace.VerticeTriangle2];
+
+        //use this to calculate face Brightness
+        //const ModelWorldPositionVertice0 :Vector3d = VerticesInWorld[CurrentTriangleFace.VerticeTriangle0];
+        //const ModelWorldPositionVertice1 :Vector3d = VerticesInWorld[CurrentTriangleFace.VerticeTriangle1];
+        //const CModelWorldPositionVertice2 : Vector3d = VerticesInWorld[CurrentTriangleFace.VerticeTriangle2]; 
+
+        const ClippedPointOne : number[] = p_GlobalStates.PixelBuffer.PutPointToScreen(CameraWorldPositionVertice0);
+        const ClippedPointTwo : number[] = p_GlobalStates.PixelBuffer.PutPointToScreen(CameraWorldPositionVertice1);
+        const ClippedPointThree : number[] = p_GlobalStates.PixelBuffer.PutPointToScreen(CameraWorldPositionVertice2);
+
+        const PixelColor : Pixel = 
+        {
+            Red: 255,
+            Blue: 255,
+            Green: 255
+        }
+
+        p_GlobalStates.PixelBuffer.DrawTriangleInScreen
+        (
+            ClippedPointOne[0],
+            ClippedPointOne[1],
+            ClippedPointTwo[0],
+            ClippedPointTwo[1],
+            ClippedPointThree[0],
+            ClippedPointThree[1],
+            PixelColor
+        )
+    }
+
+}
