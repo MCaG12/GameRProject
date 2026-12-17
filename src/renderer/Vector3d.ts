@@ -36,6 +36,9 @@ interface Vector3dOperations
 
   GetMannhattanDistance(Other : Vector3d) : Vector3d
   GetDotProduct( Other: Vector3d ): number;
+
+  MultiplyByScalar(p_n_Scalar : number) : void;
+
 }
 
 
@@ -199,6 +202,8 @@ export default class Vector3d implements Vector3dOperations
     {
         const n_VectorLength = this.GetVectorLength();
 
+        if (n_VectorLength === 0) return;
+
         let NormalizedResult : [number,number,number];
 
         NormalizedResult = [ this.GetX() /n_VectorLength , this.GetY() /n_VectorLength , this.GetZ() /n_VectorLength ];
@@ -243,4 +248,12 @@ export default class Vector3d implements Vector3dOperations
         const result = ( this.GetX() * Other.GetX() ) + ( this.GetY() * Other.GetY() ) + ( this.GetZ() * Other.GetZ() );
         return result;
     }
+
+    MultiplyByScalar(p_n_Scalar : number) : void
+    {
+        this.SetX( Number(this.GetX() * p_n_Scalar) );
+        this.SetY( Number(this.GetY() * p_n_Scalar) );
+        this.SetZ( Number(this.GetZ() * p_n_Scalar) );
+    }
+
 }

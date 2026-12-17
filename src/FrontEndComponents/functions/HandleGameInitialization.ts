@@ -23,7 +23,7 @@ const Models: [string, Translation][] = [
   [
     "/models/cube.obj",
     new Translation(
-      new Vector3d(0, 0, -5),
+      new Vector3d(10, 0, -5),
       new Vector3d(0, 0, 0),
       new Vector3d(1, 1, 1)
     ),
@@ -44,7 +44,7 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
         PixelBuffer : new Display(c_n_Width, c_n_Height, c_DefaultPixel), 
         LastKeyPressed: "",
         SceneObjects: [],
-        Camera : new Camera(c_n_Width, c_n_Height, new Vector3d(0,0,0), 90)
+        Camera : new Camera(c_n_Width, c_n_Height, new Vector3d(0,0,0), 45)
 
     }
 

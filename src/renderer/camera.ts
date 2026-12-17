@@ -152,9 +152,9 @@ export default class Camera implements CameraOperations
         result.SetMatrixIndexValue(2,1, -FowardVec.GetY() );
         result.SetMatrixIndexValue(2,2, -FowardVec.GetZ() );
 
-        result.SetMatrixIndexValue(3,0, -RightVec.GetDotProduct(this.CameraPosition) );
-        result.SetMatrixIndexValue(3,1, -Up.GetDotProduct(this.CameraPosition) );
-        result.SetMatrixIndexValue(3,2, FowardVec.GetDotProduct(this.CameraPosition) );
+        result.SetMatrixIndexValue(0,3, -RightVec.GetDotProduct(this.CameraPosition) );
+        result.SetMatrixIndexValue(1,3, -Up.GetDotProduct(this.CameraPosition) );
+        result.SetMatrixIndexValue(2,3, FowardVec.GetDotProduct(this.CameraPosition) );
         result.SetMatrixIndexValue(3,3, 1 );
 
         return result;

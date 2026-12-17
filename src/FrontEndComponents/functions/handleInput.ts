@@ -1,44 +1,53 @@
-import type Pixel from "../../renderer/interface/Pixel";
+import type Vector3d from "../../renderer/Vector3d";
 import type GlobalStates from "../interface/GlobalStates";
 
 export default function handleInput(p_GlobalStates : GlobalStates)
 {
-    const paint : Pixel
-    =
-    {
-        Red :  255,
-        Green :  255,
-        Blue : 255
-    }
-
     switch (p_GlobalStates.LastKeyPressed) {
-    case "d": 
-      if (p_GlobalStates.TESTx < p_GlobalStates.GridWidth - 1) 
+      
+      case "d": 
       {
-        p_GlobalStates.TESTx++; 
-        console.log(p_GlobalStates.TESTx); 
+        const Right: Vector3d = p_GlobalStates.Camera.GetRightVector();
+        Right.NormalizeVector();
+        Right.MultiplyByScalar(0.1);
+
+        const Result: Vector3d = p_GlobalStates.Camera.GetCameraPosition().AddToNew(Right);
+        p_GlobalStates.Camera.SetCameraPosition(Result);
+        break;
       }
-      break;
 
-    case "a": 
-      if (p_GlobalStates.TESTx > 0) 
-        p_GlobalStates.TESTx--; console.log(p_GlobalStates.TESTx); 
+      case "a": 
+      {
+        const Right: Vector3d = p_GlobalStates.Camera.GetRightVector();
+        Right.NormalizeVector();
+        Right.MultiplyByScalar(-0.1); 
+
+        const Result: Vector3d = p_GlobalStates.Camera.GetCameraPosition().AddToNew(Right);
+        p_GlobalStates.Camera.SetCameraPosition(Result);
         break;
+      }
 
-    case "w": 
-      if (p_GlobalStates.TESTy > 0) 
-        p_GlobalStates.TESTy--; console.log(p_GlobalStates.TESTy); 
+      case "w": 
+      {
+        const Foward: Vector3d = p_GlobalStates.Camera.GetFowardVector();
+        Foward.NormalizeVector();
+        Foward.MultiplyByScalar(-0.1); 
+
+        const Result: Vector3d = p_GlobalStates.Camera.GetCameraPosition().AddToNew(Foward);
+        p_GlobalStates.Camera.SetCameraPosition(Result);
         break;
+      }
 
-    case "s": 
-      if (p_GlobalStates.TESTy < p_GlobalStates.GridHeight - 1) 
-        p_GlobalStates.TESTy++; console.log(p_GlobalStates.TESTy); 
+      case "s": 
+      {
+        const Foward: Vector3d = p_GlobalStates.Camera.GetFowardVector();
+        Foward.NormalizeVector();
+        Foward.MultiplyByScalar(+0.1); 
+
+        const Result: Vector3d = p_GlobalStates.Camera.GetCameraPosition().AddToNew(Foward);
+        p_GlobalStates.Camera.SetCameraPosition(Result);
         break;
+      }
 
-    case "enter": 
-      p_GlobalStates
-      .PixelBuffer
-      .PaintPixelBufferPoint(p_GlobalStates.TESTx, p_GlobalStates.TESTy, paint); 
-      break;
-  }
+    }
 }

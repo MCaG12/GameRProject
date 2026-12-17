@@ -67,19 +67,28 @@ export default class Mesh implements MeshOperations
                 line.trim()
                 .substring(c_RestOfLineInfoAfterTypeAndEmptySpace, line.length)
                 .split(' ');
+                 const [type, ...values] = line.trim().split(/\s+/);
+                 const indices = values.map(v => parseInt(v.split("/")[0], 10) - 1);
 
-
-                for(let i = c_thirdFaceIndex; i < LineInfo.length; i++)
+                for (let i = 2; i < indices.length; i++)
                 {
-                    const currFaceTriangle : Triangle = 
-                    {
-                        VerticeTriangle0:  Number(LineInfo[c_face_indexZero]),
-                        VerticeTriangle1:  Number(LineInfo[i - 1]),
-                        VerticeTriangle2:  Number(LineInfo[i])
-                    }
-
-                    this.Triangles.push( currFaceTriangle );
+                    this.Triangles.push({
+                        VerticeTriangle0: indices[0],
+                        VerticeTriangle1: indices[i - 1],
+                        VerticeTriangle2: indices[i],
+                    });
                 }
+                // for(let i = c_thirdFaceIndex; i < LineInfo.length; i++)
+                // {
+                //     const currFaceTriangle : Triangle = 
+                //     {
+                //         VerticeTriangle0:  Number(LineInfo[c_face_indexZero]) - 1,
+                //         VerticeTriangle1:  Number(LineInfo[i - 1]) - 1,
+                //         VerticeTriangle2:  Number(LineInfo[i]) - 1
+                //     }
+
+                //     this.Triangles.push( currFaceTriangle );
+                // }
             }
             
         }
