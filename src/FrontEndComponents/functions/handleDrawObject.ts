@@ -77,32 +77,43 @@ export default function handleDrawObject( p_CurrentSceneObject: SceneObject, p_G
                 Green: 255
             }
 
-            p_GlobalStates.PixelBuffer.DrawLineInScreen
+            p_GlobalStates.PixelBuffer.DrawRasterizedTriangle
             (
                 ClippedPointOne[0],
                 ClippedPointOne[1],
                 ClippedPointTwo[0],
                 ClippedPointTwo[1],
-                PixelColor
-            );
-
-            p_GlobalStates.PixelBuffer.DrawLineInScreen
-            (
-                ClippedPointTwo[0],
-                ClippedPointTwo[1],
                 ClippedPointThree[0],
                 ClippedPointThree[1],
                 PixelColor
-            );
+            )
 
-            p_GlobalStates.PixelBuffer.DrawLineInScreen
-            (
-                ClippedPointThree[0],
-                ClippedPointThree[1],
-                ClippedPointOne[0],
-                ClippedPointOne[1],
-                PixelColor
-            );
+            // p_GlobalStates.PixelBuffer.DrawLineInScreen
+            // (
+            //     ClippedPointOne[0],
+            //     ClippedPointOne[1],
+            //     ClippedPointTwo[0],
+            //     ClippedPointTwo[1],
+            //     PixelColor
+            // );
+
+            // p_GlobalStates.PixelBuffer.DrawLineInScreen
+            // (
+            //     ClippedPointTwo[0],
+            //     ClippedPointTwo[1],
+            //     ClippedPointThree[0],
+            //     ClippedPointThree[1],
+            //     PixelColor
+            // );
+
+            // p_GlobalStates.PixelBuffer.DrawLineInScreen
+            // (
+            //     ClippedPointThree[0],
+            //     ClippedPointThree[1],
+            //     ClippedPointOne[0],
+            //     ClippedPointOne[1],
+            //     PixelColor
+            // );
 
         }
     }

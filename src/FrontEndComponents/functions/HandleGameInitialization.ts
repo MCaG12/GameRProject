@@ -21,13 +21,14 @@ const c_DefaultPixel : Pixel =
 
 const Models: [string, Translation][] = [
   [
-    "/models/cube.obj",
+    "/models/Untitled.obj",
     new Translation(
       new Vector3d(0, 0, -5),
       new Vector3d(0, 0, 0),
       new Vector3d(1, 1, 1)
     ),
   ],
+
 ];
 
 
@@ -35,16 +36,17 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
 {
     const InitializedGlobalStates : GlobalStates  =
     { 
-
         TESTx : 0, 
         TESTy: 0, 
         GameStep : c_n_Step,
         GridWidth: c_n_Width,
         GridHeight: c_n_Height, 
-        PixelBuffer : new Display(c_n_Width, c_n_Height, c_DefaultPixel), 
+        PixelBuffer : new 
+        Display(c_n_Width, c_n_Height, c_DefaultPixel), 
         LastKeyPressed: "",
         SceneObjects: [],
-        Camera : new Camera(c_n_Width, c_n_Height, new Vector3d(0,0,0), 45)
+        Camera : new 
+        Camera(c_n_Width, c_n_Height, new Vector3d(0,0,0), 45)
 
     }
 

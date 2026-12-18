@@ -17,9 +17,11 @@ interface DisplayOperations
         p_PixelColor : Pixel
     ) : void;
 
-    PutPointToScreen( p_Point: Vector4d ) : number[]
+    PutPointToScreen( p_Point: Vector4d ) : number[];
 
-    DrawTriangleInScreen
+
+
+    DrawDotsInScreen
     (
         p_n_TriangeOneX : number,
         p_n_TriangeOneY : number,
@@ -28,7 +30,7 @@ interface DisplayOperations
         p_n_TriangeThreeX : number,
         p_n_TriangeThreeY : number,
         p_PixelColor : Pixel
-    ) : void
+    ) : void;
 
     DrawLineInScreen
     (
@@ -37,7 +39,18 @@ interface DisplayOperations
         p_n_PointTwoX : number,
         p_n_PointTwoY : number,
         p_PixelColor : Pixel
-    ) : void
+    ) : void;
+
+    DrawRasterizedTriangle
+    (
+        p_n_TriangeOneX : number,
+        p_n_TriangeOneY : number,
+        p_n_TriangeTwoX : number,
+        p_n_TriangeTwoY : number,
+        p_n_TriangeThreeX : number,
+        p_n_TriangeThreeY : number,
+        p_PixelColor : Pixel
+    ) : void;
 };
 
 export default class Display implements DisplayOperations
@@ -97,7 +110,7 @@ export default class Display implements DisplayOperations
         [(this.Width * p_n_Y) + p_n_X] = p_PixelColor;
     }
 
-    DrawTriangleInScreen
+    DrawDotsInScreen
     (
         p_n_TriangeOneX : number,
         p_n_TriangeOneY : number,
@@ -207,4 +220,147 @@ export default class Display implements DisplayOperations
 
         }
     }
+
+    Edge
+    (
+        p_n_TriangeOneX : number,
+        p_n_TriangeOneY : number,
+        p_n_TriangeTwoX : number,
+        p_n_TriangeTwoY : number,
+        p_n_TriangeThreeX : number,
+        p_n_TriangeThreeY : number,
+    ) : number
+    {
+        return ( 
+            (p_n_TriangeThreeX - p_n_TriangeOneX) * 
+            (p_n_TriangeTwoY - p_n_TriangeOneY) ) - 
+        (   (p_n_TriangeThreeY - p_n_TriangeOneY) * 
+            (p_n_TriangeTwoX - p_n_TriangeOneX) );
+    }
+
+    DrawRasterizedTriangle
+    (
+        p_n_TriangeOneX : number,
+        p_n_TriangeOneY : number,
+        p_n_TriangeTwoX : number,
+        p_n_TriangeTwoY : number,
+        p_n_TriangeThreeX : number,
+        p_n_TriangeThreeY : number,
+        p_PixelColor : Pixel,
+
+    ) : void
+    {
+
+        const MinX : number = 
+        Math.max
+        (
+            0,
+            Math.floor(Math.min
+            (
+                p_n_TriangeOneX, 
+                p_n_TriangeTwoX,
+                p_n_TriangeThreeX
+            ))
+        )
+
+        const MaxX : number = 
+        Math.min
+        (
+            this.Width - 1,
+            Math.floor(Math.max
+            (
+                p_n_TriangeOneX, 
+                p_n_TriangeTwoX,
+                p_n_TriangeThreeX
+            ))
+        )
+
+        const MinY : number =  
+        Math.max
+        (
+            0,
+            Math.floor(Math.min
+            (
+                p_n_TriangeOneY, 
+                p_n_TriangeTwoY,
+                p_n_TriangeThreeY
+            ))
+        )
+
+        const MaxY : number = 
+        Math.min
+        (
+            this.Height - 1,
+            Math.floor(Math.max
+            (
+                p_n_TriangeOneY, 
+                p_n_TriangeTwoY,
+                p_n_TriangeThreeY
+            ))
+        )
+
+        const Area : number = 
+        this.Edge(
+            p_n_TriangeOneX, 
+            p_n_TriangeOneY, 
+            p_n_TriangeTwoX, 
+            p_n_TriangeTwoY, 
+            p_n_TriangeThreeX,
+            p_n_TriangeThreeY
+        )
+
+        if (Area == 0) return;
+
+        for(let Row = MinY; Row <= MaxY; Row++)
+        {
+            for(let Column = MinX; Column <= MaxX; Column++)
+            {
+                const pointX : number = (Column + 0.5);
+                const pointY : number = (Column + 0.5);
+
+                const wFaceOne : number
+                = this.Edge(
+                    p_n_TriangeOneX, 
+                    p_n_TriangeOneY, 
+                    p_n_TriangeTwoX, 
+                    p_n_TriangeTwoY, 
+                    p_n_TriangeThreeX,
+                    p_n_TriangeThreeY
+                )
+                const wFaceTwo : number
+                = this.Edge(
+                    p_n_TriangeOneX, 
+                    p_n_TriangeOneY, 
+                    p_n_TriangeTwoX, 
+                    p_n_TriangeTwoY, 
+                    p_n_TriangeThreeX,
+                    p_n_TriangeThreeY
+                )
+                const wFaceThree : number
+                = this.Edge(
+                    p_n_TriangeOneX, 
+                    p_n_TriangeOneY, 
+                    p_n_TriangeTwoX, 
+                    p_n_TriangeTwoY, 
+                    p_n_TriangeThreeX,
+                    p_n_TriangeThreeY
+                ) 
+
+                if 
+                (   (wFaceOne >= 0 && 
+                     wFaceTwo >= 0 && 
+                     wFaceThree >= 0)
+                    || 
+                    (wFaceOne <= 0 && 
+                     wFaceTwo <= 0 && 
+                     wFaceThree <= 0)
+                )
+                {
+                    
+                    this.PixelBuffer[(this.Width * Row) + Column] = p_PixelColor;
+                }
+            }   
+        }
+    }
+
 };
