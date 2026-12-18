@@ -29,7 +29,8 @@ export default function handleDrawObject( p_CurrentSceneObject: SceneObject, p_G
         
         const VerticesToWorldPosition : Vector4d  =  MoveObjectToWorldPosition.GetVector4d( ObjectVertices[i] ) ;
         VerticesInWorld[i] = 
-            new Vector3d( 
+            new Vector3d
+            ( 
                 (VerticesToWorldPosition.x / VerticesToWorldPosition.w), 
                 (VerticesToWorldPosition.y / VerticesToWorldPosition.w), 
                 (VerticesToWorldPosition.z / VerticesToWorldPosition.w) 
@@ -50,44 +51,60 @@ export default function handleDrawObject( p_CurrentSceneObject: SceneObject, p_G
         //const ModelWorldPositionVertice1 :Vector3d = VerticesInWorld[CurrentTriangleFace.VerticeTriangle1];
         //const CModelWorldPositionVertice2 : Vector3d = VerticesInWorld[CurrentTriangleFace.VerticeTriangle2]; 
 
-        const ClippedPointOne : number[] = p_GlobalStates.PixelBuffer.PutPointToScreen(CameraWorldPositionVertice0);
-        const ClippedPointTwo : number[] = p_GlobalStates.PixelBuffer.PutPointToScreen(CameraWorldPositionVertice1);
-        const ClippedPointThree : number[] = p_GlobalStates.PixelBuffer.PutPointToScreen(CameraWorldPositionVertice2);
+        const Corners : Vector4d[] = [CameraWorldPositionVertice0, CameraWorldPositionVertice1, CameraWorldPositionVertice2];
 
-        const PixelColor : Pixel = 
+        const ClippedVertices : Vector4d[] = ObjectMesh.ApplySutherlandClipping(Corners);
+
+        if(ClippedVertices.length < 3) continue;
+
+        for(let y = 1; y + 1 < ClippedVertices.length; y++)
         {
-            Red: 255,
-            Blue: 255,
-            Green: 255
+            
+            const FirstCorner : Vector4d = ClippedVertices[0];
+            const SecondCorner : Vector4d = ClippedVertices[y];
+            const ThirdCorner : Vector4d = ClippedVertices[y + 1];
+
+            if(!ObjectMesh.ApplyBackfaceCulling( FirstCorner, SecondCorner, ThirdCorner)) continue;
+
+            const ClippedPointOne : number[] = p_GlobalStates.PixelBuffer.PutPointToScreen(FirstCorner);
+            const ClippedPointTwo : number[] = p_GlobalStates.PixelBuffer.PutPointToScreen(SecondCorner);
+            const ClippedPointThree : number[] = p_GlobalStates.PixelBuffer.PutPointToScreen(ThirdCorner);
+
+            const PixelColor : Pixel = 
+            {
+                Red: 255,
+                Blue: 255,
+                Green: 255
+            }
+
+            p_GlobalStates.PixelBuffer.DrawLineInScreen
+            (
+                ClippedPointOne[0],
+                ClippedPointOne[1],
+                ClippedPointTwo[0],
+                ClippedPointTwo[1],
+                PixelColor
+            );
+
+            p_GlobalStates.PixelBuffer.DrawLineInScreen
+            (
+                ClippedPointTwo[0],
+                ClippedPointTwo[1],
+                ClippedPointThree[0],
+                ClippedPointThree[1],
+                PixelColor
+            );
+
+            p_GlobalStates.PixelBuffer.DrawLineInScreen
+            (
+                ClippedPointThree[0],
+                ClippedPointThree[1],
+                ClippedPointOne[0],
+                ClippedPointOne[1],
+                PixelColor
+            );
+
         }
-
-        p_GlobalStates.PixelBuffer.DrawLineInScreen
-        (
-            ClippedPointOne[0],
-            ClippedPointOne[1],
-            ClippedPointTwo[0],
-            ClippedPointTwo[1],
-            PixelColor
-        );
-
-        p_GlobalStates.PixelBuffer.DrawLineInScreen
-        (
-            ClippedPointTwo[0],
-            ClippedPointTwo[1],
-            ClippedPointThree[0],
-            ClippedPointThree[1],
-            PixelColor
-        );
-
-        p_GlobalStates.PixelBuffer.DrawLineInScreen
-        (
-            ClippedPointThree[0],
-            ClippedPointThree[1],
-            ClippedPointOne[0],
-            ClippedPointOne[1],
-            PixelColor
-        );
-        
     }
 
 }

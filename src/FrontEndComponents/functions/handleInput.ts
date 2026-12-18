@@ -49,5 +49,30 @@ export default function handleInput(p_GlobalStates : GlobalStates)
         break;
       }
 
+      case "y":
+      {
+        p_GlobalStates.SceneObjects[0].ObjectTransform.RotateHorizontally(-0.1)
+        break;
+      }
+
+      case "u":
+      {
+        p_GlobalStates.SceneObjects[0].ObjectTransform.RotateHorizontally(0.1)
+        break;
+      }
+
+      case "h":
+      {
+        p_GlobalStates.SceneObjects[0].ObjectTransform.RotateVertically(-0.1)
+        break;
+      }
+
+      case "j":
+      {
+        p_GlobalStates.SceneObjects[0].ObjectTransform.RotateVertically(0.1)
+        break;
+      }
+      
+
     }
 }

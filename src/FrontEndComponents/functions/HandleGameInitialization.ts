@@ -23,7 +23,7 @@ const Models: [string, Translation][] = [
   [
     "/models/cube.obj",
     new Translation(
-      new Vector3d(10, 0, -5),
+      new Vector3d(0, 0, -5),
       new Vector3d(0, 0, 0),
       new Vector3d(1, 1, 1)
     ),

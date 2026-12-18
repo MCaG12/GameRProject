@@ -7,9 +7,14 @@ interface TransformOperations
     GetIdentityMatrix() : Matrix;
     GetTranslationMatrix( p_Translation : Vector3d ) : Matrix;
     GetScaleMatrix( p_Scale : Vector3d  ) : Matrix;
+
     GetRotationX( p_n_Degrees : number ) : Matrix;
     GetRotationY( p_n_Degrees : number ) : Matrix;
     GetRotationZ( p_n_Degrees : number ) : Matrix;
+
+    RotateVertically( p_n_Scalar :number ) : void;
+    RotateHorizontally( p_n_Scalar :number ) : void;
+
     GetModelMatrix() : Matrix;
 
 }
@@ -111,6 +116,19 @@ export default class Translation implements TransformOperations
         let result : Matrix = WorldPosition.Multiply4x4Matrices(Rotation).Multiply4x4Matrices(WorldScale);
 
         return result;
+    }
+
+    RotateVertically( p_n_Scalar :number ) : void
+    {
+        this.Rotation.SetX( this.Rotation.GetX() + p_n_Scalar);
+        return;
+    }
+
+    RotateHorizontally( p_n_Scalar :number ) : void
+    {
+        //this.Rotation.SetX( this.Rotation.GetX() + p_n_Scalar);
+        this.Rotation.SetY( this.Rotation.GetY() + p_n_Scalar);
+        //this.Rotation.SetZ( this.Rotation.GetZ() + p_n_Scalar);
     }
 
 }

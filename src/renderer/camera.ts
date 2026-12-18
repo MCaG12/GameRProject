@@ -90,8 +90,8 @@ export default class Camera implements CameraOperations
 
     GetFowardVector() : Vector3d
     {
-        const n_YawRad = (this.GetYaw()) / Math.PI;
-        const n_PitchRad = (this.GetPitch()) / Math.PI;
+        const n_YawRad = (this.GetYaw()) * Math.PI / 180;
+        const n_PitchRad = (this.GetPitch()) * Math.PI/ 180;
 
         const n_ResultX = Math.cos(n_PitchRad) * Math.cos(n_YawRad);
         const n_ResultY = Math.sin(n_PitchRad);
