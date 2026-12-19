@@ -46,9 +46,12 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
         LastKeyPressed: "",
         SceneObjects: [],
         Camera : new 
-        Camera(c_n_Width, c_n_Height, new Vector3d(0,0,0), 45)
-
+        Camera(c_n_Width, c_n_Height, new Vector3d(0,0,0), 45),
+        LightRay: new
+        Vector3d(0.3, 0, 0.5)
     }
+
+    InitializedGlobalStates.LightRay.NormalizeVector();
 
     for(let modelFilePath of Models)
     {

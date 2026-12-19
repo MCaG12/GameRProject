@@ -21,7 +21,7 @@ interface MeshOperations
     GetMeshTriangles() : Triangle[];
     ApplySutherlandClipping( corners :Vector4d[]) : Vector4d[];
     ApplyBackfaceCulling( p_CornerOne: Vector4d , p_CornerTwo: Vector4d , p_CornerThree: Vector4d) : boolean;
-    
+
 }
 
 
@@ -175,14 +175,13 @@ export default class Mesh implements MeshOperations
 
     ApplyBackfaceCulling( p_CornerOne: Vector4d , p_CornerTwo: Vector4d , p_CornerThree: Vector4d) : boolean
     {
-        // float x0 = v0.x / v0.w, y0 = v0.y / v0.w;
-        // float x1 = v1.x / v1.w, y1 = v1.y / v1.w;
-        // float x2 = v2.x / v2.w, y2 = v2.y / v2.w;
-        // float signedArea = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0);
-
-
-        // return signedArea > 0.0f;
-
+        if (
+            p_CornerOne.w === 0 ||
+            p_CornerTwo.w === 0 ||
+            p_CornerThree.w === 0
+        ) {
+            return false;
+        }
         const CornerOneNormalizedXandY :number[]   = [p_CornerOne.x / p_CornerOne.w, p_CornerOne.y / p_CornerOne.w];
         const CornerTwoNormalizedXandY :number[]   = [p_CornerTwo.x / p_CornerTwo.w, p_CornerTwo.y / p_CornerTwo.w];
         const CornerThreeNormalizedXandY :number[] = [p_CornerThree.x / p_CornerThree.w, p_CornerThree.y / p_CornerThree.w];

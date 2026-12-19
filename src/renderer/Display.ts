@@ -1,5 +1,6 @@
 import type Pixel from "./interface/Pixel";
 import type Vector4d from "./interface/Vector4d";
+import Vector3d from "./Vector3d";
 
 const c_n_SlopeUp = 1;
 const c_n_SlopeDown = -1;
@@ -18,8 +19,6 @@ interface DisplayOperations
     ) : void;
 
     PutPointToScreen( p_Point: Vector4d ) : number[];
-
-
 
     DrawDotsInScreen
     (
@@ -45,10 +44,13 @@ interface DisplayOperations
     (
         p_n_TriangeOneX : number,
         p_n_TriangeOneY : number,
+        p_n_TriangeOneZ : number,
         p_n_TriangeTwoX : number,
         p_n_TriangeTwoY : number,
+        p_n_TriangeTwoZ : number,
         p_n_TriangeThreeX : number,
         p_n_TriangeThreeY : number,
+        p_n_TriangeThreeZ : number,
         p_PixelColor : Pixel
     ) : void;
 };
@@ -163,6 +165,7 @@ export default class Display implements DisplayOperations
     ClearPixelBuffer() : void
     {
         this.PixelBuffer.fill(this.DefaultPixelColor, 0, this.PixelBuffer.length)
+        this.DepthBuffer.fill(Number.MAX_SAFE_INTEGER, 0, this.PixelBuffer.length)
     }
 
     DrawLineInScreen
@@ -242,10 +245,13 @@ export default class Display implements DisplayOperations
     (
         p_n_TriangeOneX : number,
         p_n_TriangeOneY : number,
+        p_n_TriangeOneZ : number,
         p_n_TriangeTwoX : number,
         p_n_TriangeTwoY : number,
+        p_n_TriangeTwoZ : number,
         p_n_TriangeThreeX : number,
         p_n_TriangeThreeY : number,
+        p_n_TriangeThreeZ : number,
         p_PixelColor : Pixel,
 
     ) : void
@@ -315,36 +321,38 @@ export default class Display implements DisplayOperations
         {
             for(let Column = MinX; Column <= MaxX; Column++)
             {
-                const pointX : number = (Column + 0.5);
-                const pointY : number = (Column + 0.5);
+                const pointX: number = Column + 0.5;
+                const pointY: number = Row + 0.5;
 
-                const wFaceOne : number
-                = this.Edge(
-                    p_n_TriangeOneX, 
-                    p_n_TriangeOneY, 
-                    p_n_TriangeTwoX, 
-                    p_n_TriangeTwoY, 
+                const wFaceOne: number = this.Edge
+                (
+                    p_n_TriangeTwoX,
+                    p_n_TriangeTwoY,
                     p_n_TriangeThreeX,
-                    p_n_TriangeThreeY
-                )
-                const wFaceTwo : number
-                = this.Edge(
-                    p_n_TriangeOneX, 
-                    p_n_TriangeOneY, 
-                    p_n_TriangeTwoX, 
-                    p_n_TriangeTwoY, 
+                    p_n_TriangeThreeY,
+                    pointX,
+                    pointY
+                );
+
+                const wFaceTwo: number = this.Edge
+                (
                     p_n_TriangeThreeX,
-                    p_n_TriangeThreeY
-                )
-                const wFaceThree : number
-                = this.Edge(
-                    p_n_TriangeOneX, 
-                    p_n_TriangeOneY, 
-                    p_n_TriangeTwoX, 
-                    p_n_TriangeTwoY, 
-                    p_n_TriangeThreeX,
-                    p_n_TriangeThreeY
-                ) 
+                    p_n_TriangeThreeY,
+                    p_n_TriangeOneX,
+                    p_n_TriangeOneY,
+                    pointX,
+                    pointY
+                );
+
+                const wFaceThree: number = this.Edge
+                (
+                    p_n_TriangeOneX,
+                    p_n_TriangeOneY,
+                    p_n_TriangeTwoX,
+                    p_n_TriangeTwoY,
+                    pointX,
+                    pointY
+                );
 
                 if 
                 (   (wFaceOne >= 0 && 
@@ -356,11 +364,79 @@ export default class Display implements DisplayOperations
                      wFaceThree <= 0)
                 )
                 {
-                    
-                    this.PixelBuffer[(this.Width * Row) + Column] = p_PixelColor;
+                    const invArea: number = 1 / Area;
+
+                    const Depth : number = 
+                    ( 
+                        (wFaceOne * invArea) * p_n_TriangeOneZ +
+                        (wFaceTwo * invArea) * p_n_TriangeTwoZ +
+                        (wFaceThree * invArea) * p_n_TriangeThreeZ
+                    )
+
+                    //if(Math.random() < 0.1) console.log(Depth);
+
+                    if(
+                        Depth < this.DepthBuffer
+                        [(this.Width * Row) + Column]
+                    )
+                    {
+                        this.DepthBuffer
+                        [(this.Width * Row) + Column] = Depth;
+                        this.PixelBuffer
+                        [(this.Width * Row) + Column] = p_PixelColor
+                    }
                 }
             }   
         }
+    }
+
+    CalculateFaceBrightness
+    (
+        p_n_TriangeOneX : number,
+        p_n_TriangeOneY : number,
+        p_n_TriangleOneZ : number,
+        p_n_TriangeTwoX : number,
+        p_n_TriangeTwoY : number,
+        p_n_TriangleTwoZ : number,
+        p_n_TriangeThreeX : number,
+        p_n_TriangeThreeY : number,
+        p_n_TriangleThreeZ : number,
+        p_n_LightRayX : number,
+        p_n_LightRayY : number,
+        p_n_LightRayZ : number
+    ) : number
+    {
+        const EdgeOneTwoDifference : Vector3d =
+        new 
+        Vector3d(
+            p_n_TriangeTwoX - p_n_TriangeOneX,
+            p_n_TriangeTwoY - p_n_TriangeOneY,
+            p_n_TriangleTwoZ - p_n_TriangleOneZ
+        )
+
+        const EdgeOneThreeDifference : Vector3d =
+        new 
+        Vector3d(
+            p_n_TriangeThreeX - p_n_TriangeOneX,
+            p_n_TriangeThreeY - p_n_TriangeOneY,
+            p_n_TriangleThreeZ - p_n_TriangleOneZ
+        )
+
+        const NormalEdges = 
+        EdgeOneTwoDifference
+        .GetVectorCrossProduct(EdgeOneThreeDifference);
+
+        NormalEdges.NormalizeVector();
+
+        const FaceBrightness = 
+        NormalEdges.GetX() * p_n_LightRayX +
+        NormalEdges.GetY() * p_n_LightRayY +
+        NormalEdges.GetZ() * p_n_LightRayZ;
+
+        //pure pitch black looks quite weird, lets brighten things up a little!
+        const ambience : number = 0.2;
+
+        return FaceBrightness + ambience;
     }
 
 };

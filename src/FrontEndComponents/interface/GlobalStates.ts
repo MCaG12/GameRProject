@@ -1,6 +1,7 @@
 import type Camera from "../../renderer/Camera";
 import type Display from "../../renderer/Display";
 import type SceneObject from "../../renderer/interface/SceneObject";
+import type Vector3d from "../../renderer/Vector3d";
 
 export default interface GlobalStates
 {
@@ -17,4 +18,6 @@ export default interface GlobalStates
 
     SceneObjects : SceneObject[];
     Camera       : Camera;
+
+    LightRay : Vector3d;
 }

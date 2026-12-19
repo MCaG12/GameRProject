@@ -47,9 +47,9 @@ export default function handleDrawObject( p_CurrentSceneObject: SceneObject, p_G
         const CameraWorldPositionVertice2 : Vector4d = VerticesInCameraWorld[CurrentTriangleFace.VerticeTriangle2];
 
         //use this to calculate face Brightness
-        //const ModelWorldPositionVertice0 :Vector3d = VerticesInWorld[CurrentTriangleFace.VerticeTriangle0];
-        //const ModelWorldPositionVertice1 :Vector3d = VerticesInWorld[CurrentTriangleFace.VerticeTriangle1];
-        //const CModelWorldPositionVertice2 : Vector3d = VerticesInWorld[CurrentTriangleFace.VerticeTriangle2]; 
+        const ModelWorldPositionVertice0 :Vector3d = VerticesInWorld[CurrentTriangleFace.VerticeTriangle0];
+        const ModelWorldPositionVertice1 :Vector3d = VerticesInWorld[CurrentTriangleFace.VerticeTriangle1];
+        const CModelWorldPositionVertice2 : Vector3d = VerticesInWorld[CurrentTriangleFace.VerticeTriangle2]; 
 
         const Corners : Vector4d[] = [CameraWorldPositionVertice0, CameraWorldPositionVertice1, CameraWorldPositionVertice2];
 
@@ -77,43 +77,41 @@ export default function handleDrawObject( p_CurrentSceneObject: SceneObject, p_G
                 Green: 255
             }
 
+            const LightRay : Vector3d = p_GlobalStates.LightRay; 
+
+            const FaceBrightness : number = p_GlobalStates.PixelBuffer.CalculateFaceBrightness
+            (
+                ModelWorldPositionVertice0.GetX(),
+                ModelWorldPositionVertice0.GetY(),
+                ModelWorldPositionVertice0.GetZ(),
+                ModelWorldPositionVertice1.GetX(),
+                ModelWorldPositionVertice1.GetY(),
+                ModelWorldPositionVertice1.GetZ(),
+                CModelWorldPositionVertice2.GetX(),
+                CModelWorldPositionVertice2.GetY(),
+                CModelWorldPositionVertice2.GetZ(),
+                LightRay.GetX(),
+                LightRay.GetY(),
+                LightRay.GetZ()
+            )
+
+            PixelColor.Blue *= FaceBrightness;
+            PixelColor.Green *= FaceBrightness;
+            PixelColor.Red *= FaceBrightness;
+
             p_GlobalStates.PixelBuffer.DrawRasterizedTriangle
             (
                 ClippedPointOne[0],
                 ClippedPointOne[1],
+                FirstCorner.z / FirstCorner.w,
                 ClippedPointTwo[0],
                 ClippedPointTwo[1],
+                SecondCorner.z / SecondCorner.w,
                 ClippedPointThree[0],
                 ClippedPointThree[1],
+                ThirdCorner.z / ThirdCorner.w,
                 PixelColor
             )
-
-            // p_GlobalStates.PixelBuffer.DrawLineInScreen
-            // (
-            //     ClippedPointOne[0],
-            //     ClippedPointOne[1],
-            //     ClippedPointTwo[0],
-            //     ClippedPointTwo[1],
-            //     PixelColor
-            // );
-
-            // p_GlobalStates.PixelBuffer.DrawLineInScreen
-            // (
-            //     ClippedPointTwo[0],
-            //     ClippedPointTwo[1],
-            //     ClippedPointThree[0],
-            //     ClippedPointThree[1],
-            //     PixelColor
-            // );
-
-            // p_GlobalStates.PixelBuffer.DrawLineInScreen
-            // (
-            //     ClippedPointThree[0],
-            //     ClippedPointThree[1],
-            //     ClippedPointOne[0],
-            //     ClippedPointOne[1],
-            //     PixelColor
-            // );
 
         }
     }
