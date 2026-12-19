@@ -49,10 +49,22 @@ function App() {
             GlobalInfo.LastKeyPressed = e.key.toLowerCase();
         };
 
+        const handleMouseMovement = (e: MouseEvent) => {
+
+            GlobalInfo.CurrentMousePosition.CoordinateX =
+            e.clientX;
+
+            GlobalInfo.CurrentMousePosition.CoordinateY =
+            e.clientY;
+
+        }
+
         const handleKeyUp = () => {
             GlobalInfo.LastKeyPressed = "";
         };
 
+
+        window.addEventListener('mousemove', handleMouseMovement);
         window.addEventListener('keydown', handleKeyDown);
         window.addEventListener('keyup', handleKeyUp);
 

@@ -3,8 +3,8 @@ import type GlobalStates from "../interface/GlobalStates";
 
 export default function handleInput(p_GlobalStates : GlobalStates)
 {
-    switch (p_GlobalStates.LastKeyPressed) {
-      
+    switch (p_GlobalStates.LastKeyPressed) 
+    {
       case "d": 
       {
         const Right: Vector3d = p_GlobalStates.Camera.GetRightVector();
@@ -72,7 +72,8 @@ export default function handleInput(p_GlobalStates : GlobalStates)
         p_GlobalStates.SceneObjects[0].ObjectTransform.RotateVertically(0.1)
         break;
       }
-      
-
     }
+    //calculating mouse directions
+    
+
 }
