@@ -73,6 +73,7 @@ export default function handleInput(p_GlobalStates : GlobalStates)
         break;
       }
     }
+
     //calculating mouse directions
     
 

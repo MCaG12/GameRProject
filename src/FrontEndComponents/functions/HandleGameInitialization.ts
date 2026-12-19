@@ -78,7 +78,7 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
     Math.round(InitializedGlobalStates.MonitorWidth / 2)
 
     InitializedGlobalStates.MonitorCenter.CoordinateY =
-    Math.round(InitializedGlobalStates.GridHeight / 2)
+    Math.round(InitializedGlobalStates.MonitorHeight / 2)
 
     for(let modelFilePath of Models)
     {
