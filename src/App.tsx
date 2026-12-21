@@ -40,8 +40,10 @@ function App() {
         if (!GameLoaded || !GlobalInfo) return;
 
         const canvas = canvasRef.current;
+        
         if (!canvas) return;
 
+        canvas.requestPointerLock();
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
@@ -49,14 +51,10 @@ function App() {
             GlobalInfo.LastKeyPressed = e.key.toLowerCase();
         };
 
-        const handleMouseMovement = (e: MouseEvent) => {
-
-            GlobalInfo.CurrentMousePosition.CoordinateX =
-            e.clientX;
-
-            GlobalInfo.CurrentMousePosition.CoordinateY =
-            e.clientY;
-
+        const handleMouseMovement = (e: MouseEvent) => 
+        {
+            GlobalInfo.CurrentMouseDelta.CoordinateX += e.movementX;
+            GlobalInfo.CurrentMouseDelta.CoordinateY += e.movementY;
         }
 
         const handleKeyUp = () => {
@@ -71,6 +69,7 @@ function App() {
         const update = () => {
             game.t++;
             HandleGameProcess(GlobalInfo);
+
         };
 
         let last = performance.now();

@@ -6,6 +6,8 @@ import Mesh from "../../renderer/Mesh";
 import Translation from "../../renderer/Transform";
 
 import Vector3d from "../../renderer/Vector3d";
+import type CarInformation from "../interface/CarInformation";
+import type CarState from "../interface/CarState";
 import type GlobalStates from "../interface/GlobalStates";
 
 const c_n_Width = 400;
@@ -19,16 +21,23 @@ const c_DefaultPixel : Pixel =
     Green : 0
 }
 
-const Models: [string, Translation][] = [
-  [
-    "/models/Untitled.obj",
-    new Translation(
+//initialize the cars
+const Models: CarInformation[] = [
+  {
+    ModelFilePath: "/models/Untitled.obj",
+    ModelTransform: new Translation(
       new Vector3d(0, 0, -5),
       new Vector3d(0, 0, 0),
       new Vector3d(1, 1, 1)
     ),
-  ],
-
+    ModelState: { 
+      Position: new Vector3d(0, 0, -5),
+      n_FaceDegrees : 90,
+      n_Speed : 0,
+      c_n_Acceleration : 20
+    }
+  }
+  
 ];
 
 
@@ -65,11 +74,14 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
         //user dependent Variables
         LastKeyPressed: "",
 
-        CurrentMousePosition:
+        CurrentMouseDelta:
         {
           CoordinateX: 0,
           CoordinateY: 0
-        } 
+        },
+
+        SceneCarStates:  []
+    
     }
 
     InitializedGlobalStates.LightRay.NormalizeVector();
@@ -80,12 +92,18 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
     InitializedGlobalStates.MonitorCenter.CoordinateY =
     Math.round(InitializedGlobalStates.MonitorHeight / 2)
 
+    InitializedGlobalStates.CurrentMouseDelta.CoordinateX =
+    0;
+
+    InitializedGlobalStates.CurrentMouseDelta.CoordinateY =
+    0;
+
     for(let modelFilePath of Models)
     {
         let modelMesh : Mesh = new Mesh();
-        await modelMesh.LoadOBJModelFile(modelFilePath[0])
+        await modelMesh.LoadOBJModelFile(modelFilePath.ModelFilePath)
 
-        let modelTranslation : Translation = modelFilePath[1];
+        let modelTranslation : Translation = modelFilePath.ModelTransform;
         
         const SceneObject : SceneObject = 
         {
@@ -94,6 +112,16 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
         }
 
         InitializedGlobalStates.SceneObjects.push(SceneObject);
+
+        const CarState : CarState =
+        {
+            Position : new Vector3d (0,0,0),
+            n_FaceDegrees : 0,
+            n_Speed : 0,
+            c_n_Acceleration : 0
+        }
+
+        InitializedGlobalStates.SceneCarStates.push(CarState)
     }
 
    return InitializedGlobalStates;
