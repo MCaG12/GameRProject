@@ -1,6 +1,7 @@
 import type CarAction from "../interface/CarAction";
 import type GlobalStates from "../interface/GlobalStates";
 import HandleCarUpdate from "./GameLogic/HandleCarUpdate";
+import HandleUpdateModels from "./GameLogic/HandleUpdateModels";
 import handleDrawScene from "./HandleDrawScene";
 import handleInput from "./handleInput";
 
@@ -19,7 +20,8 @@ export default function HandleGameProcess(p_GlobalStates : GlobalStates)
     //temporary only one car is being considered rn
     HandleCarUpdate( 
         p_GlobalStates.SceneCarStates[0] ,
-        CurrentInputInformation 
+        CurrentInputInformation,
+        p_GlobalStates.GameDt
     );
 
     // console.log("CurrentCarStateInformation");
@@ -33,7 +35,7 @@ export default function HandleGameProcess(p_GlobalStates : GlobalStates)
     );
 
     // Cars have updated their States, udpate the transofmrs acordingly
-    // HandleMeshUpdates()
+    HandleUpdateModels(p_GlobalStates);
 
     handleDrawScene(p_GlobalStates);
 

@@ -46,6 +46,7 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
     const InitializedGlobalStates : GlobalStates  =
     { 
         GameStep : c_n_Step,
+        GameDt : 60/1000,
 
         GridWidth: c_n_Width,
 
@@ -116,7 +117,7 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
         const CarState : CarState =
         {
             Position : new Vector3d (0,0,0),
-            n_FaceDegrees : 0,
+            n_FaceDegrees : 90,
             n_Speed : 0,
             c_n_Acceleration : 20
         }

@@ -8,6 +8,7 @@ import type CarState from "./CarState";
 export default interface GlobalStates
 {
     GameStep : number;
+    GameDt : number;
 
     GridWidth : number;
     GridHeight : number;

@@ -17,6 +17,8 @@ interface TransformOperations
 
     GetModelMatrix() : Matrix;
 
+    SetPosition( p_NewPosition : Vector3d ) : void;
+    SetRotation (p_NewRotation : Vector3d ) : void;
 }
 
 export default class Translation implements TransformOperations 
@@ -131,4 +133,13 @@ export default class Translation implements TransformOperations
         //this.Rotation.SetZ( this.Rotation.GetZ() + p_n_Scalar);
     }
 
+    SetPosition( p_NewPosition : Vector3d ) : void
+    {
+        this.Position = p_NewPosition;
+    }
+
+    SetRotation (p_NewRotation : Vector3d ) : void
+    {
+        this.Rotation = p_NewRotation;
+    }
 }

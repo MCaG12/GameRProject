@@ -10,11 +10,14 @@ export default
 function HandleCarUpdate    
 (
     p_Car : CarState, 
-    p_CarAction : CarAction
+    p_CarAction : CarAction,
+    p_GameDt : number
 )
 {
     let Speed = p_Car.n_Speed;
+    const Rads : number  = (Math.PI * p_Car.n_FaceDegrees) / 180;
 
+    // Throttle related controls
     if( p_CarAction.n_Throttle == 0)
     {
         if(Speed > 0)
@@ -51,34 +54,22 @@ function HandleCarUpdate
         }
     } 
 
-    p_Car.n_FaceDegrees += p_CarAction.n_Steer * (Speed/MaximumVelocity) * TurnRate;
+    const DeltaX: number = Math.cos(Rads) * Speed * p_GameDt;
+    const DeltaZ: number = Math.sin(Rads) * Speed * p_GameDt;
 
-    const CurrentCarXPosition : number = p_Car.Position.GetX();
-    const CurrentCarZPosition : number = p_Car.Position.GetZ();
+    p_Car.Position.SetX( p_Car.Position.GetX() + DeltaX );
+    p_Car.Position.SetZ( p_Car.Position.GetZ() + DeltaZ );
 
-    p_Car.Position.SetX
-    ( 
-        Math.cos
-        (
-            CurrentCarXPosition + 
-            (
-                (Math.PI * p_Car.n_FaceDegrees)/180
-                * Speed
-            ) 
-        )
-    )
+    // Steer Related Controls
+    if( p_CarAction.n_Steer < 0)
+    {
+        p_Car.n_FaceDegrees--;
+    }
 
-    p_Car.Position.SetZ
-    ( 
-        Math.sin
-        (
-            CurrentCarZPosition + 
-            (
-                (Math.PI * p_Car.n_FaceDegrees)/180
-                * Speed
-            ) 
-        )
-    )
+    if( p_CarAction.n_Steer > 0)
+    {
+        p_Car.n_FaceDegrees++;
+    }
 
     p_Car.n_Speed = Speed
 
