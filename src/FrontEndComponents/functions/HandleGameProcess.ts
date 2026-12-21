@@ -16,14 +16,24 @@ export default function HandleGameProcess(p_GlobalStates : GlobalStates)
 
     handleInput(p_GlobalStates, CurrentInputInformation);
 
-    console.log("CurrentInputInformation");
-    console.log("Throttle" + CurrentInputInformation.n_Throttle + "Steer" + CurrentInputInformation.n_Steer);
-
     //temporary only one car is being considered rn
-    HandleCarUpdate( p_GlobalStates.SceneCarStates[0] ,CurrentInputInformation );
+    HandleCarUpdate( 
+        p_GlobalStates.SceneCarStates[0] ,
+        CurrentInputInformation 
+    );
+
+    // console.log("CurrentCarStateInformation");
+    console.log(
+        `Position: (${p_GlobalStates.SceneCarStates[0].Position.GetX()}, 
+                    ${p_GlobalStates.SceneCarStates[0].Position.GetY()}, 
+                    ${p_GlobalStates.SceneCarStates[0].Position.GetZ()})`,
+        //`\nFaceDegrees: ${p_GlobalStates.SceneCarStates[0].n_FaceDegrees}`,
+        `\nSpeed: ${p_GlobalStates.SceneCarStates[0].n_Speed}`,
+        //`\nAcceleration: ${p_GlobalStates.SceneCarStates[0].c_n_Acceleration}`
+    );
 
     // Cars have updated their States, udpate the transofmrs acordingly
-    // HandleCarTransforms()
+    // HandleMeshUpdates()
 
     handleDrawScene(p_GlobalStates);
 

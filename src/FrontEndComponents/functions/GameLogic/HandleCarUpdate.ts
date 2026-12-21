@@ -30,6 +30,7 @@ function HandleCarUpdate
     //car going reverse
     if(p_CarAction.n_Throttle < 0)
     {
+        console.log("car is going in reverse TEST LOG")
         Speed += p_CarAction.n_Throttle * p_Car.c_n_Acceleration;  
         if( Speed < -MaximumVelocity)
         {
@@ -41,7 +42,9 @@ function HandleCarUpdate
     //car going foward
     if(p_CarAction.n_Throttle > 0)
     {
-        Speed += p_CarAction.n_Throttle * p_Car.c_n_Acceleration;   
+        console.log("car is going in FOWARD TEST LOG")
+        Speed += 
+        p_CarAction.n_Throttle * p_Car.c_n_Acceleration;   
         if( Speed > MaximumVelocity) 
         {
             Speed = (MaximumVelocity);

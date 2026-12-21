@@ -118,7 +118,7 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
             Position : new Vector3d (0,0,0),
             n_FaceDegrees : 0,
             n_Speed : 0,
-            c_n_Acceleration : 0
+            c_n_Acceleration : 20
         }
 
         InitializedGlobalStates.SceneCarStates.push(CarState)
