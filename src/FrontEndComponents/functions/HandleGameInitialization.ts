@@ -29,6 +29,21 @@ const c_DefaultModelColor : Pixel =
     Green : 255
 }
 
+const c_DebugPink : Pixel =
+{
+    Red   : 255,
+    Blue  : 147,
+    Green : 0
+}
+
+const c_DebugBlack : Pixel =
+{
+    Red   : 0,
+    Blue  : 0,
+    Green : 0
+}
+
+
 
 //initialize the cars
 const Models: CarInformation[] = [
@@ -47,14 +62,14 @@ const Models: CarInformation[] = [
     }
   },
   {
-    ModelFilePath: "/models/Untitled.obj",
+    ModelFilePath: "",
     ModelTransform: new Translation(
-      new Vector3d(-10, -10, -10),
+      new Vector3d(0, -20, 0),
       new Vector3d(0, 0, 0),
       new Vector3d(1, 1, 1)
     ),
     ModelState: { 
-      Position: new Vector3d(-10, 0, -10),
+      Position: new Vector3d(0, -20, 0),
       n_FaceDegrees : 90,
       n_Speed : 0,
       c_n_Acceleration : 20
@@ -84,7 +99,7 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
         Camera : {} as ChaseCamera,
 
         LightRay: new
-        Vector3d(0.3, 0, 0.5),
+        Vector3d(0.5, 0.4, 0.5),
 
         MonitorWidth: window.screen.width,
         MonitorHeight: window.screen.height,
@@ -150,6 +165,11 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
 
         InitializedGlobalStates.SceneCarStates.push(CarState)
     }
+
+    InitializedGlobalStates.SceneObjects[1].ObjectMesh.GenerateDebugGrid
+    (
+      32,32,16, c_DebugPink , c_DebugBlack
+    );
 
     InitializedGlobalStates.Camera = 
       new ChaseCamera(

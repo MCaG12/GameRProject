@@ -204,18 +204,95 @@ export default class Mesh implements MeshOperations
     GenerateDebugGrid( 
         p_n_Depth : number,
         p_n_Width : number,
-        
-
+        p_n_GridTileSize : number,
+        p_BrightColor : Pixel,
+        p_DarkColor : Pixel
     ) : void
     {
         this.Vertices = [];
         this.Triangles = [];
 
+        const c_n_PickCenter = 0.5;
+
+        const StartX = 
+        -(p_n_Width * p_n_GridTileSize) * c_n_PickCenter;
+
+        const StartZ = 
+        -(p_n_Depth * p_n_GridTileSize) * c_n_PickCenter;
+
         for( let z = 0; z < p_n_Depth; z++)
         {
             for( let x = 0; x < p_n_Width; x++)
             {
-                  
+                const baseIndex = this.Vertices.length;
+
+                let TileColor : Pixel;
+
+                if( (z + x) % 2 == 0 ) 
+                    TileColor = p_BrightColor;
+                else
+                    TileColor = p_DarkColor;
+
+                const TileFrontLeftCorner : number =
+                StartX + (x * p_n_GridTileSize);
+
+                const TileFrontRightCorner : number =
+                TileFrontLeftCorner + p_n_GridTileSize;
+
+                const TileBackLeftCorner : number =
+                StartZ + (z * p_n_GridTileSize)
+
+                const TileBackRightCorner : number =
+                TileBackLeftCorner + p_n_GridTileSize;
+
+                this.Vertices.push( new Vector3d(
+                        TileFrontLeftCorner,
+                        -4,
+                        TileBackLeftCorner
+                    )
+                )
+
+                this.Vertices.push( new Vector3d(
+                        TileFrontLeftCorner,
+                        -4,
+                        TileBackRightCorner
+                    )
+                )
+
+                this.Vertices.push( new Vector3d(
+                        TileFrontRightCorner,
+                        -4,
+                        TileBackLeftCorner
+                    )
+                )
+
+                this.Vertices.push( new Vector3d(
+                        TileFrontRightCorner,
+                        -4,
+                        TileBackRightCorner
+                    )
+                )
+
+                // triangle 1
+                this.Triangles.push(
+                    {
+                        VerticeTriangle0: baseIndex,
+                        VerticeTriangle1: baseIndex + 1,
+                        VerticeTriangle2: baseIndex + 2
+                    }
+                )
+
+                // triangle 2
+                this.Triangles.push(
+                    {
+                        VerticeTriangle0: baseIndex + 1,
+                        VerticeTriangle1: baseIndex + 3,
+                        VerticeTriangle2: baseIndex + 2
+                    }
+                )
+
+                this.Colors.push(TileColor);
+                this.Colors.push(TileColor);
             }
         }
     }
