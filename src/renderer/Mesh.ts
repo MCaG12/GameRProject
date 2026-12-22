@@ -1,3 +1,4 @@
+import type Pixel from "./interface/Pixel";
 import type Triangle from "./interface/triangle";
 import type Vector4d from "./interface/Vector4d";
 import Vector3d from "./Vector3d";
@@ -16,9 +17,13 @@ const c_thirdFaceIndex = 2; // begin the face loop on the end of the first polyg
 
 interface MeshOperations
 {
-    LoadOBJModelFile(p_s_ModelFile : string) : void;
+    LoadOBJModelFile(
+        p_s_ModelFile: string, 
+        p_ModelColor : Pixel
+    ) : Promise<void>
     GetMeshVertices() : Vector3d[];
     GetMeshTriangles() : Triangle[];
+    GetMeshColors() : Pixel[];
     ApplySutherlandClipping( corners :Vector4d[]) : Vector4d[];
     ApplyBackfaceCulling( p_CornerOne: Vector4d , p_CornerTwo: Vector4d , p_CornerThree: Vector4d) : boolean;
 
@@ -27,16 +32,21 @@ interface MeshOperations
 
 export default class Mesh implements MeshOperations
 {
-    private Vertices :Vector3d[];
-    private Triangles :Triangle[];
+    private Vertices  : Vector3d[];
+    private Triangles : Triangle[];
+    private Colors    : Pixel[];
 
     constructor()
     {
         this.Triangles = [];
         this.Vertices  = [];
+        this.Colors    = [];
     }
 
-    async LoadOBJModelFile(p_s_ModelFile: string) : Promise<void>
+    async LoadOBJModelFile(
+        p_s_ModelFile: string, 
+        p_ModelColor : Pixel
+    ) : Promise<void>
     {
         const response = await fetch(p_s_ModelFile);
 
@@ -82,20 +92,13 @@ export default class Mesh implements MeshOperations
                         VerticeTriangle2: indices[i],
                     });
                 }
-                // for(let i = c_thirdFaceIndex; i < LineInfo.length; i++)
-                // {
-                //     const currFaceTriangle : Triangle = 
-                //     {
-                //         VerticeTriangle0:  Number(LineInfo[c_face_indexZero]) - 1,
-                //         VerticeTriangle1:  Number(LineInfo[i - 1]) - 1,
-                //         VerticeTriangle2:  Number(LineInfo[i]) - 1
-                //     }
 
-                //     this.Triangles.push( currFaceTriangle );
-                // }
             }
-            
         }
+
+        this.Colors = 
+        Array.from({ length: this.Triangles.length }, () => p_ModelColor);
+
     }
 
     GetMeshVertices() : Vector3d[]
@@ -193,4 +196,28 @@ export default class Mesh implements MeshOperations
         return signedArea > 0;
     }
 
+    GetMeshColors() : Pixel[]
+    {
+        return this.Colors;
+    }
+
+    GenerateDebugGrid( 
+        p_n_Depth : number,
+        p_n_Width : number,
+        
+
+    ) : void
+    {
+        this.Vertices = [];
+        this.Triangles = [];
+
+        for( let z = 0; z < p_n_Depth; z++)
+        {
+            for( let x = 0; x < p_n_Width; x++)
+            {
+                  
+            }
+        }
+    }
 }
+

@@ -21,6 +21,15 @@ const c_DefaultPixel : Pixel =
     Green : 0
 }
 
+// this will be later on sorted from a list
+const c_DefaultModelColor : Pixel =
+{
+    Red   : 255,
+    Blue  : 255,
+    Green : 255
+}
+
+
 //initialize the cars
 const Models: CarInformation[] = [
   {
@@ -116,7 +125,10 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
     for(let modelFilePath of Models)
     {
         let modelMesh : Mesh = new Mesh();
-        await modelMesh.LoadOBJModelFile(modelFilePath.ModelFilePath)
+        await modelMesh.LoadOBJModelFile(
+          modelFilePath.ModelFilePath,
+          c_DefaultModelColor
+        )
 
         let modelTranslation : Translation = modelFilePath.ModelTransform;
         

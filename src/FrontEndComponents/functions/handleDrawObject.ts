@@ -10,15 +10,28 @@ import type GlobalStates from "../interface/GlobalStates";
 export default function handleDrawObject( p_CurrentSceneObject: SceneObject, p_GlobalStates : GlobalStates)
 {
     const ObjectMesh : Mesh = p_CurrentSceneObject.ObjectMesh;
+    const ObjectColors : Pixel[] = ObjectMesh.GetMeshColors();
 
-    const MoveObjectToWorldPosition : Matrix =  p_CurrentSceneObject.ObjectTransform.GetModelMatrix();
-    const MoveObjectToCameraWorld : Matrix = p_GlobalStates.Camera.GetViewMatrix();
-    const PutObjectInScale  : Matrix = p_GlobalStates.Camera.GetProjectionMatrix();
-
-    const PutObjectInCamerasWorld : Matrix = PutObjectInScale.Multiply4x4Matrices(MoveObjectToCameraWorld.Multiply4x4Matrices(MoveObjectToWorldPosition));
+    const MoveObjectToWorldPosition : Matrix =  
+    p_CurrentSceneObject.ObjectTransform.GetModelMatrix();
     
-    const ObjectVertices  : Vector3d[] = ObjectMesh.GetMeshVertices();
-    const ObjectTriangles : Triangle[] = ObjectMesh.GetMeshTriangles();
+    const MoveObjectToCameraWorld : Matrix = 
+    p_GlobalStates.Camera.GetViewMatrix();
+    
+    const PutObjectInScale  : Matrix = 
+    p_GlobalStates.Camera.GetProjectionMatrix();
+
+    const PutObjectInCamerasWorld : Matrix = 
+    PutObjectInScale
+    .Multiply4x4Matrices(MoveObjectToCameraWorld
+        .Multiply4x4Matrices(MoveObjectToWorldPosition)
+    );
+    
+    const ObjectVertices  : Vector3d[] = 
+    ObjectMesh.GetMeshVertices();
+    
+    const ObjectTriangles : Triangle[] = 
+    ObjectMesh.GetMeshTriangles();
 
     let VerticesInCameraWorld : Vector4d[] = Array.from( {length: ObjectVertices.length} ) ;
     let VerticesInWorld       : Vector3d[] = Array.from( {length: ObjectVertices.length} ) ;
@@ -70,12 +83,7 @@ export default function handleDrawObject( p_CurrentSceneObject: SceneObject, p_G
             const ClippedPointTwo : number[] = p_GlobalStates.PixelBuffer.PutPointToScreen(SecondCorner);
             const ClippedPointThree : number[] = p_GlobalStates.PixelBuffer.PutPointToScreen(ThirdCorner);
 
-            const PixelColor : Pixel = 
-            {
-                Red: 255,
-                Blue: 255,
-                Green: 255
-            }
+            const PixelColor : Pixel =  { ...ObjectColors[i] } ;
 
             const LightRay : Vector3d = p_GlobalStates.LightRay; 
 
