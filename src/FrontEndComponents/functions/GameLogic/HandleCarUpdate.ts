@@ -3,8 +3,7 @@ import type CarState from "../../interface/CarState";
 
 const FrictionTest : number = 8.0;
 const MaximumVelocity : number = 20;
-const TurnRate : number = 90;
-
+const TurnRate : number = 200;
 
 export default 
 function HandleCarUpdate    
@@ -63,12 +62,12 @@ function HandleCarUpdate
     // Steer Related Controls
     if( p_CarAction.n_Steer < 0)
     {
-        p_Car.n_FaceDegrees--;
+        p_Car.n_FaceDegrees -= TurnRate * p_GameDt;
     }
 
     if( p_CarAction.n_Steer > 0)
     {
-        p_Car.n_FaceDegrees++;
+        p_Car.n_FaceDegrees += TurnRate * p_GameDt;
     }
 
     p_Car.n_Speed = Speed

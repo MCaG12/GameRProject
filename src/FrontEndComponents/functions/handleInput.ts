@@ -8,49 +8,49 @@ export default function handleInput(p_GlobalStates : GlobalStates, p_CarAction :
 {
     switch (p_GlobalStates.LastKeyPressed) 
     {
-      case "d": 
-      {
-        const Right: Vector3d = p_GlobalStates.Camera.GetRightVector();
-        Right.NormalizeVector();
-        Right.MultiplyByScalar(0.1);
+      // case "d": 
+      // {
+      //   const Right: Vector3d = p_GlobalStates.Camera.GetRightVector();
+      //   Right.NormalizeVector();
+      //   Right.MultiplyByScalar(0.1);
 
-        const Result: Vector3d = p_GlobalStates.Camera.GetCameraPosition().AddToNew(Right);
-        p_GlobalStates.Camera.SetCameraPosition(Result);
-        break;
-      }
+      //   const Result: Vector3d = p_GlobalStates.Camera.GetCameraPosition().AddToNew(Right);
+      //   p_GlobalStates.Camera.SetCameraPosition(Result);
+      //   break;
+      // }
 
-      case "a": 
-      {
-        const Right: Vector3d = p_GlobalStates.Camera.GetRightVector();
-        Right.NormalizeVector();
-        Right.MultiplyByScalar(-0.1); 
+      // case "a": 
+      // {
+      //   const Right: Vector3d = p_GlobalStates.Camera.GetRightVector();
+      //   Right.NormalizeVector();
+      //   Right.MultiplyByScalar(-0.1); 
 
-        const Result: Vector3d = p_GlobalStates.Camera.GetCameraPosition().AddToNew(Right);
-        p_GlobalStates.Camera.SetCameraPosition(Result);
-        break;
-      }
+      //   const Result: Vector3d = p_GlobalStates.Camera.GetCameraPosition().AddToNew(Right);
+      //   p_GlobalStates.Camera.SetCameraPosition(Result);
+      //   break;
+      // }
 
-      case "w": 
-      {
-        const Foward: Vector3d = p_GlobalStates.Camera.GetFowardVector();
-        Foward.NormalizeVector();
-        Foward.MultiplyByScalar(+0.1); 
+      // case "w": 
+      // {
+      //   const Foward: Vector3d = p_GlobalStates.Camera.GetFowardVector();
+      //   Foward.NormalizeVector();
+      //   Foward.MultiplyByScalar(+0.1); 
 
-        const Result: Vector3d = p_GlobalStates.Camera.GetCameraPosition().AddToNew(Foward);
-        p_GlobalStates.Camera.SetCameraPosition(Result);
-        break;
-      }
+      //   const Result: Vector3d = p_GlobalStates.Camera.GetCameraPosition().AddToNew(Foward);
+      //   p_GlobalStates.Camera.SetCameraPosition(Result);
+      //   break;
+      // }
 
-      case "s": 
-      {
-        const Foward: Vector3d = p_GlobalStates.Camera.GetFowardVector();
-        Foward.NormalizeVector();
-        Foward.MultiplyByScalar(-0.1); 
+      // case "s": 
+      // {
+      //   const Foward: Vector3d = p_GlobalStates.Camera.GetFowardVector();
+      //   Foward.NormalizeVector();
+      //   Foward.MultiplyByScalar(-0.1); 
 
-        const Result: Vector3d = p_GlobalStates.Camera.GetCameraPosition().AddToNew(Foward);
-        p_GlobalStates.Camera.SetCameraPosition(Result);
-        break;
-      }
+      //   const Result: Vector3d = p_GlobalStates.Camera.GetCameraPosition().AddToNew(Foward);
+      //   p_GlobalStates.Camera.SetCameraPosition(Result);
+      //   break;
+      // }
 
       case "u":
       {

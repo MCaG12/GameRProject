@@ -1,4 +1,4 @@
-import Camera from "../../renderer/Camera";
+import Camera, { ChaseCamera } from "../../renderer/Camera";
 import Display from "../../renderer/Display";
 import type Pixel from "../../renderer/interface/Pixel";
 import type SceneObject from "../../renderer/interface/SceneObject";
@@ -36,6 +36,20 @@ const Models: CarInformation[] = [
       n_Speed : 0,
       c_n_Acceleration : 20
     }
+  },
+  {
+    ModelFilePath: "/models/Untitled.obj",
+    ModelTransform: new Translation(
+      new Vector3d(-10, -10, -10),
+      new Vector3d(0, 0, 0),
+      new Vector3d(1, 1, 1)
+    ),
+    ModelState: { 
+      Position: new Vector3d(-10, 0, -10),
+      n_FaceDegrees : 90,
+      n_Speed : 0,
+      c_n_Acceleration : 20
+    }
   }
   
 ];
@@ -57,8 +71,8 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
 
         SceneObjects: [],
 
-        Camera : new 
-        Camera(c_n_Width, c_n_Height, new Vector3d(0,0,0), 45),
+        //Camera : new Camera(c_n_Width, c_n_Height, new Vector3d(0,0,0), 45),
+        Camera : {} as ChaseCamera,
 
         LightRay: new
         Vector3d(0.3, 0, 0.5),
@@ -123,6 +137,20 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
         }
 
         InitializedGlobalStates.SceneCarStates.push(CarState)
+    }
+
+    InitializedGlobalStates.Camera = 
+      new ChaseCamera(
+        InitializedGlobalStates.SceneCarStates[0],
+        c_n_Width, 
+        c_n_Height, 
+        new Vector3d(0,0,0), 
+        45
+      )
+
+    if(InitializedGlobalStates.Camera instanceof ChaseCamera)
+    {
+        InitializedGlobalStates.Camera.UpdateCameraState();
     }
 
    return InitializedGlobalStates;

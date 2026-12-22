@@ -1,3 +1,4 @@
+import type CarState from "../FrontEndComponents/interface/CarState";
 import Matrix from "./Matrix";
 import Vector3d from "./Vector3d";
 
@@ -158,6 +159,98 @@ export default class Camera implements CameraOperations
         result.SetMatrixIndexValue(3,3, 1 );
 
         return result;
+    }
+
+}
+
+export class ChaseCamera extends Camera
+{
+    private ReferenceCar : CarState;
+
+    constructor
+    (
+        p_ReferenceCar : CarState,
+        p_n_CameraWidth : number,
+        p_n_CameraHeight : number,
+        p_CameraPosition : Vector3d,
+        p_n_CameraFov : number
+    )
+    {
+        super
+        (
+            p_n_CameraWidth,
+            p_n_CameraHeight,
+            p_CameraPosition,
+            p_n_CameraFov
+        )
+        
+        this.ReferenceCar = p_ReferenceCar;
+    }
+
+    SetCameraReferenceCar( p_ReferenceCar : CarState ) : void
+    {
+        this.ReferenceCar = p_ReferenceCar;
+    }
+
+    UpdateCameraState () : void
+    {
+        const currentCarPosition = this.ReferenceCar.Position;
+
+        const CarDegreeRad : number = 
+        (this.ReferenceCar.n_FaceDegrees * Math.PI) / 180;
+
+        const CarFowardX : number = Math.cos(CarDegreeRad);
+
+        const CarFowardZ : number = Math.sin(CarDegreeRad)
+
+        const NewCameraPosition : Vector3d = 
+        new Vector3d( 
+            currentCarPosition.GetX() - ( CarFowardX * 8 ) ,
+            currentCarPosition.GetY() + 3,
+            currentCarPosition.GetZ() - ( CarFowardZ * 8 )
+        );
+
+        this.SetCameraPosition(NewCameraPosition);
+
+        const DirectionX : number 
+        = currentCarPosition.GetX() - NewCameraPosition.GetX();
+
+        const DirectionY : number 
+        = currentCarPosition.GetY() - NewCameraPosition.GetY();
+
+        const DirectionZ : number 
+        =  currentCarPosition.GetZ() - NewCameraPosition.GetZ();
+
+        const Length : number 
+        = Math.sqrt( 
+            ( DirectionX * DirectionX) + 
+            ( DirectionY * DirectionY) + 
+            ( DirectionZ * DirectionZ) 
+        )
+
+        const yawDegrees : number
+        = Math.atan2(DirectionZ, DirectionX) * 180 / Math.PI;
+
+        const pitchDegrees : number
+        = Math.asin(DirectionY / Length) * 180 / Math.PI;
+
+        this.SetYaw(yawDegrees);
+
+        console.log(
+        "[CAM]",
+            "carPos", currentCarPosition.GetX().toFixed(2), 
+            currentCarPosition.GetY().toFixed(2), 
+            currentCarPosition.GetZ().toFixed(2),
+            "| heading", this.ReferenceCar.n_FaceDegrees.toFixed(1),
+            "| camPos", NewCameraPosition.GetX().toFixed(2), 
+            NewCameraPosition.GetY().toFixed(2), 
+            NewCameraPosition.GetZ().toFixed(2),
+            "| dir", DirectionX.toFixed(2), 
+            DirectionY.toFixed(2), 
+            DirectionZ.toFixed(2),
+            "| len", length.toFixed(2),
+            "| yaw", yawDegrees.toFixed(1), "pitch", pitchDegrees.toFixed(1)
+        );
     }
 
 }

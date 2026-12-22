@@ -71,7 +71,7 @@ export default class Translation implements TransformOperations
     GetRotationX( p_n_Degrees : number ) : Matrix
     {
         const result : Matrix = this.GetIdentityMatrix();
-        const DegreesRad = p_n_Degrees / Math.PI;
+        const DegreesRad = p_n_Degrees * Math.PI / 180;
 
         result.SetMatrixIndexValue(1,1, Math.cos(DegreesRad) );
         result.SetMatrixIndexValue(1,2, -Math.sin(DegreesRad));
@@ -84,7 +84,7 @@ export default class Translation implements TransformOperations
     GetRotationY( p_n_Degrees : number ) : Matrix
     {
         const result : Matrix = this.GetIdentityMatrix();
-        const DegreesRad = p_n_Degrees / Math.PI;
+        const DegreesRad = p_n_Degrees * Math.PI / 180;
 
         result.SetMatrixIndexValue(0,0, Math.cos(DegreesRad) );
         result.SetMatrixIndexValue(0,2, Math.sin(DegreesRad));
@@ -97,7 +97,7 @@ export default class Translation implements TransformOperations
     GetRotationZ( p_n_Degrees : number ) : Matrix
     {
         const result : Matrix = this.GetIdentityMatrix();
-        const DegreesRad = p_n_Degrees / Math.PI;
+        const DegreesRad = p_n_Degrees * Math.PI / 180;
 
         result.SetMatrixIndexValue(0,0, Math.cos(DegreesRad) );
         result.SetMatrixIndexValue(0,1, -Math.sin(DegreesRad));
