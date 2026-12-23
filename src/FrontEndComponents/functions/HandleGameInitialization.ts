@@ -16,9 +16,9 @@ const c_n_Step = 1000 / 60;
 
 const c_DefaultPixel : Pixel =
 {
-    Red   : 0,
-    Blue  : 0,
-    Green : 0
+    Red   : 166,
+    Blue  : 244,
+    Green : 218
 }
 
 // this will be later on sorted from a list
@@ -140,7 +140,7 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
     for(let modelFilePath of Models)
     {
         let modelMesh : Mesh = new Mesh();
-        await modelMesh.LoadOBJModelFile(
+        await modelMesh.HandleModelFile(
           modelFilePath.ModelFilePath,
           c_DefaultModelColor
         )

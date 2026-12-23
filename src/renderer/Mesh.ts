@@ -1,31 +1,43 @@
 import type Pixel from "./interface/Pixel";
 import type Triangle from "./interface/triangle";
 import type Vector4d from "./interface/Vector4d";
+import ConcreteLoadOBJFile from "./LoadModelFile/LoadOBJFile";
 import Vector3d from "./Vector3d";
 
-const c_s_vertice = 'v';
-const c_s_face    = 'f';
-const c_face_indexZero = 0;
+const c_s_OBJFile = 'obj';
 
-const c_VerticeIndexZero = 0;
-const c_VerticeIndexOne = 1;
-const c_VerticeIndexTwo = 2;
-
-const c_RestOfLineInfoAfterTypeAndEmptySpace = 2;
-
-const c_thirdFaceIndex = 2; // begin the face loop on the end of the first polygon triangle group
+//TODO REFACTOR LOADOBJMODELFILE INTO A GENERIC LOADMODELFILE
+//  WHICH TAKES THE FILE PATH AS A PARAMETER, 
+//AND CREATES THE CONTEXT  AND PASSES IT TO A
+//  PRIVATE HELPER FUNCITON 
 
 interface MeshOperations
 {
-    LoadOBJModelFile(
+    
+    HandleModelFile(
         p_s_ModelFile: string, 
         p_ModelColor : Pixel
-    ) : Promise<void>
+    ) : Promise<void>;
+
+    SelectLoadModelStrategy(
+        p_s_ModelFile: string, 
+        p_ModelColor : Pixel,
+        p_s_FileExtensionContext: string
+    ) : Promise<void>;
+
     GetMeshVertices() : Vector3d[];
     GetMeshTriangles() : Triangle[];
     GetMeshColors() : Pixel[];
+
+    SetMeshColors( p_MeshColors : Pixel[] ) : void;
+
     ApplySutherlandClipping( corners :Vector4d[]) : Vector4d[];
-    ApplyBackfaceCulling( p_CornerOne: Vector4d , p_CornerTwo: Vector4d , p_CornerThree: Vector4d) : boolean;
+    
+    ApplyBackfaceCulling( 
+        p_CornerOne: Vector4d , 
+        p_CornerTwo: Vector4d , 
+        p_CornerThree: Vector4d
+    ) : boolean;
 
 }
 
@@ -43,62 +55,62 @@ export default class Mesh implements MeshOperations
         this.Colors    = [];
     }
 
-    async LoadOBJModelFile(
+    async HandleModelFile(
         p_s_ModelFile: string, 
         p_ModelColor : Pixel
     ) : Promise<void>
     {
-        const response = await fetch(p_s_ModelFile);
+        const FileExtensionIndex : number =
+        p_s_ModelFile.indexOf('.') + 1;
 
-        if (!response.ok)
-            throw new Error(`Failed to load OBJ: ${response.status}`);
+        const FileTypeExtension : string =
+        p_s_ModelFile.substring(
+            FileExtensionIndex, p_s_ModelFile.length
+        )
 
-        const fileContent = await response.text();
+        let Context : string = "";
 
-        const lines = fileContent.split(/\r?\n/);
-
-        for await (const line of lines) 
+        switch(FileTypeExtension)
         {
-            const LineType = line[0];
-            
-            if(LineType == c_s_vertice)
+            case c_s_OBJFile:
             {
-                const LineInfo = 
-                line.trim()
-                .substring(c_RestOfLineInfoAfterTypeAndEmptySpace, line.length)
-                .split(' ');
-
-                const vertice :Vector3d = new Vector3d(Number(LineInfo[c_VerticeIndexZero]), Number(LineInfo[c_VerticeIndexOne]), Number(LineInfo[c_VerticeIndexTwo])) 
-
-
-                this.Vertices.push(vertice);
-
-            }
-
-            if(LineType == c_s_face)
-            {
-                const LineInfo = 
-                line.trim()
-                .substring(c_RestOfLineInfoAfterTypeAndEmptySpace, line.length)
-                .split(' ');
-                 const [type, ...values] = line.trim().split(/\s+/);
-                 const indices = values.map(v => parseInt(v.split("/")[0], 10) - 1);
-
-                for (let i = 2; i < indices.length; i++)
-                {
-                    this.Triangles.push({
-                        VerticeTriangle0: indices[0],
-                        VerticeTriangle1: indices[i - 1],
-                        VerticeTriangle2: indices[i],
-                    });
-                }
-
+                Context = c_s_OBJFile;
+                break;
             }
         }
 
-        this.Colors = 
-        Array.from({ length: this.Triangles.length }, () => p_ModelColor);
+        this.SelectLoadModelStrategy(
+            p_s_ModelFile,
+            p_ModelColor,
+            Context
+        )
 
+    }
+
+    async SelectLoadModelStrategy(
+        p_s_ModelFile: string, 
+        p_ModelColor : Pixel,
+        p_s_FileExtensionContext: string
+    ) : Promise<void>
+    {
+        switch(p_s_FileExtensionContext)
+        {
+            case c_s_OBJFile:
+            {
+                const CallInterface = new ConcreteLoadOBJFile;
+
+                await CallInterface.LoadFile(
+                    p_s_ModelFile, this ,p_ModelColor
+                );
+
+                break;
+            }
+            default:
+            {
+                throw new
+                Error("An unknown File type was informed!")    
+            }
+        }
     }
 
     GetMeshVertices() : Vector3d[]
@@ -199,6 +211,11 @@ export default class Mesh implements MeshOperations
     GetMeshColors() : Pixel[]
     {
         return this.Colors;
+    }
+
+    SetMeshColors( p_MeshColors : Pixel[] )
+    {
+        this.Colors = p_MeshColors;
     }
 
     GenerateDebugGrid( 

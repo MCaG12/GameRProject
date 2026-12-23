@@ -52,30 +52,6 @@ export default function handleInput(p_GlobalStates : GlobalStates, p_CarAction :
       //   break;
       // }
 
-      case "u":
-      {
-          p_CarAction.n_Throttle = +1; 
-          break;
-      }
-
-      case "y":
-      {
-          p_CarAction.n_Throttle = -1; 
-          break;
-      }
-
-      case "j":
-      {
-          p_CarAction.n_Steer = +1; 
-          break;
-      }
-
-      case "h":
-      {
-          p_CarAction.n_Steer = -1; 
-          break;
-      }
-
       // case "y":
       // {
       //   p_GlobalStates.SceneObjects[0].ObjectTransform.RotateHorizontally(-0.1)
@@ -100,6 +76,26 @@ export default function handleInput(p_GlobalStates : GlobalStates, p_CarAction :
       //   break;
       // }
 
+    }
+
+    if( p_GlobalStates.LastKeyPressed == 'u')
+    {
+        p_CarAction.n_Throttle = +1;
+    }
+
+    if( p_GlobalStates.LastKeyPressed == 'y')
+    {
+        p_CarAction.n_Throttle = -1;
+    }
+
+    if( p_GlobalStates.LastKeyPressed == 'j')
+    {
+        p_CarAction.n_Steer = +1;
+    }
+
+    if( p_GlobalStates.LastKeyPressed == 'h')
+    {
+        p_CarAction.n_Steer = -1;
     }
 
     //calculating mouse directions
