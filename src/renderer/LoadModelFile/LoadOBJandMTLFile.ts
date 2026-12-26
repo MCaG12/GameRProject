@@ -2,14 +2,16 @@ import type Pixel from "../interface/Pixel";
 import type Triangle from "../interface/triangle";
 import type Mesh from "../Mesh";
 import Vector3d from "../Vector3d";
+import type AdditionalFileInformationInterface from "./AdditionalFileInformation";
 import type GenericLoadModelFileInterface from "./GenericLoadFileInterface";
 
 const c_s_vertice = 'v';
 const c_s_face    = 'f';
 const c_s_MtlFile     = 'mtllib';
 const c_s_MtlFileNewMaterial = 'newmtl';
-const c_s_MtlColorIntensities = 'Ks';
+const c_s_MtlColorIntensities = 'Kd';
 const c_s_MtlUseMaterial = 'usemtl';
+const c_s_SacrificeColorTag = 'PaintOverMeColor';
 
 const c_VerticeIndexZero = 0;
 const c_VerticeIndexOne = 1;
@@ -30,7 +32,7 @@ extends Omit<GenericLoadModelFileInterface, 'LoadFile'>
     LoadFile( 
         p_s_FilePath : string,
         p_Mesh : Mesh,
-        p_DefaultColor : Pixel
+        p_AdditionalInformation : AdditionalFileInformationInterface
     ) : void
 }
 
@@ -39,10 +41,18 @@ class ConcreteLoadOBJandMTLFile implements AbstractLoadOBJandMTLFile
 {
     async LoadMtlFile(
         p_s_FilePath : string,
-        p_MtlMaterialsAndColors : Map<string, Pixel>
+        p_MtlMaterialsAndColors : Map<string, Pixel>,
+        p_AdditionalInformation : AdditionalFileInformationInterface
     )
     {
-        const response = await fetch(p_s_FilePath);
+        const FileEndWithoutExtensionIndex : number 
+        =  p_s_FilePath.length - 4;
+        
+        let MtlFilePath = p_s_FilePath.substring(0, FileEndWithoutExtensionIndex);
+
+        MtlFilePath += '.mtl'; 
+
+        const response = await fetch(MtlFilePath);
 
         if(!response.ok)
             throw new 
@@ -52,13 +62,6 @@ class ConcreteLoadOBJandMTLFile implements AbstractLoadOBJandMTLFile
 
         const Lines = fileContent.split(/\r?\n/);
         let CurrentMaterialName : string = "";
-
-        let CurrentColor : Pixel = 
-        {
-            Red : 0,
-            Green : 0,
-            Blue : 0
-        }
 
         for await (const line of Lines) 
         {
@@ -78,22 +81,42 @@ class ConcreteLoadOBJandMTLFile implements AbstractLoadOBJandMTLFile
                 c_s_MtlColorIntensities 
             )
             {
-                CurrentColor.Red = 
-                Number(CurrentLineWords[c_n_SecondLineWord]) * 
-                c_n_PixelColorDeNormalization;
-                
-                CurrentColor.Green = 
-                Number(CurrentLineWords[c_n_ThirdLineWord]) * 
-                c_n_PixelColorDeNormalization;
-             
-                CurrentColor.Blue =
-                Number(CurrentLineWords[c_n_FourthLineWord]) * 
-                c_n_PixelColorDeNormalization;
+                //found the "greenscreen" sacrificeColor ignore whatever it was and overwrite it
+                //with the color we wanna use
+                if(CurrentMaterialName == c_s_SacrificeColorTag)
+                {
+                    p_MtlMaterialsAndColors.set(CurrentMaterialName, {
+                        
+                        Red:  
+                            p_AdditionalInformation.s_DefaultColor
+                            .Red,
 
-                p_MtlMaterialsAndColors.set(
-                    CurrentMaterialName,
-                    CurrentColor    
-                );
+                        Green:  
+                            p_AdditionalInformation.s_DefaultColor
+                            .Green,
+
+                        Blue:   
+                            p_AdditionalInformation.s_DefaultColor
+                            .Blue
+                    }); 
+                }
+                else
+                {
+                    p_MtlMaterialsAndColors.set(CurrentMaterialName, {
+                        Red:  Number(
+                            CurrentLineWords[c_n_SecondLineWord]
+                        ) * c_n_PixelColorDeNormalization,
+
+                        Green: Number(
+                            CurrentLineWords[c_n_ThirdLineWord]
+                        ) * c_n_PixelColorDeNormalization,
+                        
+                        Blue:  Number(
+                            CurrentLineWords[c_n_FourthLineWord]
+                        ) * c_n_PixelColorDeNormalization
+
+                    });   
+                }
             }
 
 
@@ -104,7 +127,7 @@ class ConcreteLoadOBJandMTLFile implements AbstractLoadOBJandMTLFile
     async LoadFile( 
         p_s_FilePath : string,
         p_Mesh : Mesh,
-        p_DefaultColor : Pixel
+        p_AdditionalInformation: AdditionalFileInformationInterface
     ) : Promise<void>
     {
         const MtlMaterialsAndColors : Map<string, Pixel> = 
@@ -123,7 +146,7 @@ class ConcreteLoadOBJandMTLFile implements AbstractLoadOBJandMTLFile
             = [];
 
             let s_ColorPicked : string = "";
-            
+
             let CurrentColorInUsage : Pixel = {
                 Red: 0,
                 Green: 0,
@@ -148,7 +171,8 @@ class ConcreteLoadOBJandMTLFile implements AbstractLoadOBJandMTLFile
                 if(LineType == c_s_MtlFile)
                 {
                     await this.LoadMtlFile( p_s_FilePath,
-                        MtlMaterialsAndColors
+                        MtlMaterialsAndColors,
+                        p_AdditionalInformation
                     ) 
                 }
 

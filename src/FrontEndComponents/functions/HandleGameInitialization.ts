@@ -1,7 +1,8 @@
-import Camera, { ChaseCamera } from "../../renderer/Camera";
+import { ChaseCamera } from "../../renderer/Camera";
 import Display from "../../renderer/Display";
 import type Pixel from "../../renderer/interface/Pixel";
 import type SceneObject from "../../renderer/interface/SceneObject";
+import type AdditionalFileInformationInterface from "../../renderer/LoadModelFile/AdditionalFileInformation";
 import Mesh from "../../renderer/Mesh";
 import Translation from "../../renderer/Transform";
 
@@ -24,9 +25,9 @@ const c_DefaultPixel : Pixel =
 // this will be later on sorted from a list
 const c_DefaultModelColor : Pixel =
 {
-    Red   : 255,
-    Blue  : 255,
-    Green : 255
+    Red   : 0,
+    Blue  : 0,
+    Green : 225
 }
 
 const c_DebugPink : Pixel =
@@ -48,15 +49,15 @@ const c_DebugBlack : Pixel =
 //initialize the cars
 const Models: CarInformation[] = [
   {
-    ModelFilePath: "/models/Untitled.obj",
+    ModelFilePath: "/models/Car/CarBodyWithPaintableParts.obj",
     ModelTransform: new Translation(
       new Vector3d(0, 0, -5),
-      new Vector3d(0, 0, 0),
-      new Vector3d(1, 1, 1)
+      new Vector3d(0, 0, 0),   // rotation: turn around Y
+      new Vector3d(0.6, 0.6, 0.6)
     ),
     ModelState: { 
       Position: new Vector3d(0, 0, -5),
-      n_FaceDegrees : 90,
+      n_FaceDegrees : 0,
       n_Speed : 0,
       c_n_Acceleration : 20
     }
@@ -137,12 +138,18 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
     InitializedGlobalStates.CurrentMouseDelta.CoordinateY =
     0;
 
+    const LoadModelAdditionalInfo : AdditionalFileInformationInterface = 
+    {
+      s_DefaultColor: c_DefaultModelColor,
+      b_FileUsesMTL: true
+    } 
+
     for(let modelFilePath of Models)
     {
         let modelMesh : Mesh = new Mesh();
         await modelMesh.HandleModelFile(
           modelFilePath.ModelFilePath,
-          c_DefaultModelColor
+          LoadModelAdditionalInfo
         )
 
         let modelTranslation : Translation = modelFilePath.ModelTransform;

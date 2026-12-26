@@ -4,6 +4,7 @@ import Vector3d from "../Vector3d";
 import type 
 GenericLoadModelFileInterface from "./GenericLoadFileInterface";
 import type Triangle from "../interface/triangle";
+import type AdditionalFileInformationInterface from "./AdditionalFileInformation";
 
 
 const c_s_vertice = 'v';
@@ -21,7 +22,7 @@ extends Omit<GenericLoadModelFileInterface, 'LoadFile'>
     LoadFile( 
         p_s_FilePath : string,
         p_Mesh : Mesh,
-        p_DefaultColor : Pixel
+        p_AdditionalInformation: AdditionalFileInformationInterface
     ) : void
 }
 
@@ -30,7 +31,7 @@ export default class ConcreteLoadOBJFile implements AbstractLoadOBJFile
     async LoadFile( 
         p_s_FilePath : string,
         p_Mesh : Mesh,
-        p_DefaultColor : Pixel 
+        p_AdditionalInformation: AdditionalFileInformationInterface
     ) : Promise<void>
     {
         const response = await fetch(p_s_FilePath);
@@ -103,7 +104,7 @@ export default class ConcreteLoadOBJFile implements AbstractLoadOBJFile
         MeshColors = 
         Array.from(
             { length: MeshFaces.length }, 
-            () => p_DefaultColor
+            () => p_AdditionalInformation.s_DefaultColor
         );
 
         p_Mesh.SetMeshColors(MeshColors);

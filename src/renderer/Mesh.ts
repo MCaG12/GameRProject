@@ -1,10 +1,13 @@
 import type Pixel from "./interface/Pixel";
 import type Triangle from "./interface/triangle";
 import type Vector4d from "./interface/Vector4d";
+import type AdditionalFileInformationInterface from "./LoadModelFile/AdditionalFileInformation";
+import ConcreteLoadOBJandMTLFile from "./LoadModelFile/LoadOBJandMTLFile";
 import ConcreteLoadOBJFile from "./LoadModelFile/LoadOBJFile";
 import Vector3d from "./Vector3d";
 
 const c_s_OBJFile = 'obj';
+const c_s_OBJandMTLFile = 'objmtl';
 
 //TODO REFACTOR LOADOBJMODELFILE INTO A GENERIC LOADMODELFILE
 //  WHICH TAKES THE FILE PATH AS A PARAMETER, 
@@ -16,12 +19,12 @@ interface MeshOperations
     
     HandleModelFile(
         p_s_ModelFile: string, 
-        p_ModelColor : Pixel
+        p_AdditionalInformation: AdditionalFileInformationInterface
     ) : Promise<void>;
 
     SelectLoadModelStrategy(
         p_s_ModelFile: string, 
-        p_ModelColor : Pixel,
+        p_AdditionalInformation: AdditionalFileInformationInterface,
         p_s_FileExtensionContext: string
     ) : Promise<void>;
 
@@ -57,7 +60,7 @@ export default class Mesh implements MeshOperations
 
     async HandleModelFile(
         p_s_ModelFile: string, 
-        p_ModelColor : Pixel
+        p_AdditionalInformation: AdditionalFileInformationInterface
     ) : Promise<void>
     {
         const FileExtensionIndex : number =
@@ -72,16 +75,19 @@ export default class Mesh implements MeshOperations
 
         switch(FileTypeExtension)
         {
-            case c_s_OBJFile:
+            case c_s_OBJFile :
             {
-                Context = c_s_OBJFile;
+                if(!p_AdditionalInformation.b_FileUsesMTL)
+                    Context = c_s_OBJFile;
+                else
+                    Context = c_s_OBJandMTLFile;
                 break;
             }
         }
 
         this.SelectLoadModelStrategy(
             p_s_ModelFile,
-            p_ModelColor,
+            p_AdditionalInformation,
             Context
         )
 
@@ -89,7 +95,7 @@ export default class Mesh implements MeshOperations
 
     async SelectLoadModelStrategy(
         p_s_ModelFile: string, 
-        p_ModelColor : Pixel,
+        p_AdditionalInformation: AdditionalFileInformationInterface,
         p_s_FileExtensionContext: string
     ) : Promise<void>
     {
@@ -100,15 +106,30 @@ export default class Mesh implements MeshOperations
                 const CallInterface = new ConcreteLoadOBJFile;
 
                 await CallInterface.LoadFile(
-                    p_s_ModelFile, this ,p_ModelColor
+                    p_s_ModelFile, this , p_AdditionalInformation
                 );
 
                 break;
             }
+            case c_s_OBJandMTLFile:
+            {
+                const CallInterface = new ConcreteLoadOBJandMTLFile;
+
+                await CallInterface.LoadFile(
+                    p_s_ModelFile, this , p_AdditionalInformation
+                );
+
+                break;                
+            }
             default:
             {
+                console.error(
+                    `The file type is ${p_s_FileExtensionContext}`
+                )
                 throw new
-                Error("An unknown File type was informed!")    
+                Error(
+                    "An unknown File type was informed!"
+                )    
             }
         }
     }

@@ -205,9 +205,9 @@ export class ChaseCamera extends Camera
 
         const NewCameraPosition : Vector3d = 
         new Vector3d( 
-            currentCarPosition.GetX() - ( CarFowardX * 8 ) ,
-            currentCarPosition.GetY() + 3,
-            currentCarPosition.GetZ() - ( CarFowardZ * 8 )
+            currentCarPosition.GetX() - ( CarFowardX * 8 * 1.2 ) ,
+            currentCarPosition.GetY() + 4,
+            currentCarPosition.GetZ() - ( CarFowardZ * 8  * 1.2)
         );
 
         this.SetCameraPosition(NewCameraPosition);
