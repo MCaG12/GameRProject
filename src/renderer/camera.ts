@@ -236,21 +236,21 @@ export class ChaseCamera extends Camera
 
         this.SetYaw(yawDegrees);
 
-        console.log(
-        "[CAM]",
-            "carPos", currentCarPosition.GetX().toFixed(2), 
-            currentCarPosition.GetY().toFixed(2), 
-            currentCarPosition.GetZ().toFixed(2),
-            "| heading", this.ReferenceCar.n_FaceDegrees.toFixed(1),
-            "| camPos", NewCameraPosition.GetX().toFixed(2), 
-            NewCameraPosition.GetY().toFixed(2), 
-            NewCameraPosition.GetZ().toFixed(2),
-            "| dir", DirectionX.toFixed(2), 
-            DirectionY.toFixed(2), 
-            DirectionZ.toFixed(2),
-            "| len", length.toFixed(2),
-            "| yaw", yawDegrees.toFixed(1), "pitch", pitchDegrees.toFixed(1)
-        );
+        // console.log(
+        // "[CAM]",
+        //     "carPos", currentCarPosition.GetX().toFixed(2), 
+        //     currentCarPosition.GetY().toFixed(2), 
+        //     currentCarPosition.GetZ().toFixed(2),
+        //     "| heading", this.ReferenceCar.n_FaceDegrees.toFixed(1),
+        //     "| camPos", NewCameraPosition.GetX().toFixed(2), 
+        //     NewCameraPosition.GetY().toFixed(2), 
+        //     NewCameraPosition.GetZ().toFixed(2),
+        //     "| dir", DirectionX.toFixed(2), 
+        //     DirectionY.toFixed(2), 
+        //     DirectionZ.toFixed(2),
+        //     "| len", length.toFixed(2),
+        //     "| yaw", yawDegrees.toFixed(1), "pitch", pitchDegrees.toFixed(1)
+        // );
     }
 
 }

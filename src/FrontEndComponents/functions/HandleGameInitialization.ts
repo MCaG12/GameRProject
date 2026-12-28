@@ -1,4 +1,4 @@
-import { ChaseCamera } from "../../renderer/Camera";
+import Camera, { ChaseCamera } from "../../renderer/Camera";
 import Display from "../../renderer/Display";
 import type Pixel from "../../renderer/interface/Pixel";
 import type SceneObject from "../../renderer/interface/SceneObject";
@@ -10,67 +10,69 @@ import Vector3d from "../../renderer/Vector3d";
 import type CarInformation from "../interface/CarInformation";
 import type CarState from "../interface/CarState";
 import type GlobalStates from "../interface/GlobalStates";
+import { c_CarColorOne, c_CarColorTwo, c_DebugBlack, c_DebugPink, c_SkyColor } from "./GameInitialization/colors";
 
 const c_n_Width = 400;
 const c_n_Height = 400;
 const c_n_Step = 1000 / 60;
 
-const c_DefaultPixel : Pixel =
-{
-    Red   : 166,
-    Blue  : 244,
-    Green : 218
-}
+const c_MaximumNumberColors = 2;
 
-// this will be later on sorted from a list
-const c_DefaultModelColor : Pixel =
-{
-    Red   : 0,
-    Blue  : 0,
-    Green : 225
-}
+let c_CarColors : Pixel[] = 
+[
+  c_CarColorOne, c_CarColorTwo
+];
 
-const c_DebugPink : Pixel =
-{
-    Red   : 255,
-    Blue  : 147,
-    Green : 0
-}
+const ModelsStartingXYZPosition : Vector3d[] = 
+[
+  new Vector3d(0, 0, -5),
+  new Vector3d(0, 0, 0),
+  new Vector3d(0, 0, 0),
 
-const c_DebugBlack : Pixel =
-{
-    Red   : 0,
-    Blue  : 0,
-    Green : 0
-}
-
-
+]
 
 //initialize the cars
 const Models: CarInformation[] = [
+
   {
     ModelFilePath: "/models/Car/CarBodyWithPaintableParts.obj",
     ModelTransform: new Translation(
-      new Vector3d(0, 0, -5),
+      ModelsStartingXYZPosition[0],
       new Vector3d(0, 0, 0),   // rotation: turn around Y
       new Vector3d(0.6, 0.6, 0.6)
     ),
     ModelState: { 
-      Position: new Vector3d(0, 0, -5),
+      Position: ModelsStartingXYZPosition[0],
       n_FaceDegrees : 0,
       n_Speed : 0,
       c_n_Acceleration : 20
     }
   },
+
+  {
+    ModelFilePath: "/models/Car/CarBodyWithPaintableParts.obj",
+    ModelTransform: new Translation(
+      ModelsStartingXYZPosition[1],
+      new Vector3d(0, 0, 0),
+      new Vector3d(0.6, 0.6, 0.6)
+    ),
+    ModelState: { 
+      Position: ModelsStartingXYZPosition[1],
+      n_FaceDegrees : 0,
+      n_Speed : 0,
+      c_n_Acceleration : 20
+    }
+  },
+
   {
     ModelFilePath: "",
     ModelTransform: new Translation(
-      new Vector3d(0, -20, 0),
+      ModelsStartingXYZPosition[2],
       new Vector3d(0, 0, 0),
       new Vector3d(1, 1, 1)
     ),
     ModelState: { 
-      Position: new Vector3d(0, -20, 0),
+      Position: ModelsStartingXYZPosition[2],
       n_FaceDegrees : 90,
       n_Speed : 0,
       c_n_Acceleration : 20
@@ -82,6 +84,7 @@ const Models: CarInformation[] = [
 
 export default async function HandleGameInitialization() : Promise<GlobalStates>
 {
+    //console.trace("HandleGameInitialization called");
     const InitializedGlobalStates : GlobalStates  =
     { 
         GameStep : c_n_Step,
@@ -92,7 +95,7 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
         GridHeight: c_n_Height, 
 
         PixelBuffer : new 
-        Display(c_n_Width, c_n_Height, c_DefaultPixel), 
+        Display(c_n_Width, c_n_Height, c_SkyColor), 
 
         SceneObjects: [],
 
@@ -138,42 +141,56 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
     InitializedGlobalStates.CurrentMouseDelta.CoordinateY =
     0;
 
-    const LoadModelAdditionalInfo : AdditionalFileInformationInterface = 
+
+
+    for(let i = 0; i < c_MaximumNumberColors; i++ )
     {
-      s_DefaultColor: c_DefaultModelColor,
-      b_FileUsesMTL: true
-    } 
+      const CurrentModel : CarInformation = Models[i];
 
-    for(let modelFilePath of Models)
-    {
-        let modelMesh : Mesh = new Mesh();
-        await modelMesh.HandleModelFile(
-          modelFilePath.ModelFilePath,
-          LoadModelAdditionalInfo
-        )
+      //pick a color for the currentCar
+      const randomIndex : number = Math.floor(Math.random() * c_CarColors.length);
 
-        let modelTranslation : Translation = modelFilePath.ModelTransform;
-        
-        const SceneObject : SceneObject = 
-        {
-            ObjectTransform: modelTranslation,
-            ObjectMesh: modelMesh
-        }
+      const currentPickedColor : Pixel = c_CarColors[randomIndex];
 
-        InitializedGlobalStates.SceneObjects.push(SceneObject);
+      c_CarColors = c_CarColors.filter( (currentPixelColor : Pixel) => { return currentPixelColor != currentPickedColor } );
 
-        const CarState : CarState =
-        {
-            Position : new Vector3d (0,0,0),
-            n_FaceDegrees : 90,
-            n_Speed : 0,
-            c_n_Acceleration : 20
-        }
+      const CurrentLoadModelAdditionalInfo : AdditionalFileInformationInterface = 
+      {
+        s_DefaultColor: currentPickedColor,
+        b_FileUsesMTL: true
+      }
 
-        InitializedGlobalStates.SceneCarStates.push(CarState)
+      let modelMesh : Mesh = new Mesh();
+      await modelMesh.HandleModelFile(
+        CurrentModel.ModelFilePath,
+        CurrentLoadModelAdditionalInfo
+      )
+
+      let modelTranslation : Translation = CurrentModel.ModelTransform;
+      
+      const SceneObject : SceneObject = 
+      {
+          ObjectTransform: modelTranslation,
+          ObjectMesh: modelMesh
+      }
+
+      InitializedGlobalStates.SceneObjects.push(SceneObject);
+
+      const CarState : CarState =
+      CurrentModel.ModelState
+
+      InitializedGlobalStates.SceneCarStates.push(CarState)
     }
 
-    InitializedGlobalStates.SceneObjects[1].ObjectMesh.GenerateDebugGrid
+    //push in the grid
+    const GridObject : SceneObject = 
+    {
+        ObjectTransform: Models[2].ModelTransform,
+        ObjectMesh: new Mesh
+    }
+    InitializedGlobalStates.SceneObjects.push(GridObject);
+
+    InitializedGlobalStates.SceneObjects[2].ObjectMesh.GenerateDebugGrid
     (
       32,32,16, c_DebugPink , c_DebugBlack
     );
@@ -193,4 +210,4 @@ export default async function HandleGameInitialization() : Promise<GlobalStates>
     }
 
    return InitializedGlobalStates;
-}
+}                        

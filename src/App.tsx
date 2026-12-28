@@ -6,6 +6,7 @@ import type GlobalStates from './FrontEndComponents/interface/GlobalStates';
 import HandleGameProcess from './FrontEndComponents/functions/HandleGameProcess';
 import HandleGameInitialization from './FrontEndComponents/functions/HandleGameInitialization';
 
+let initPromise: Promise<GlobalStates> | null = null;
 
 function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -18,17 +19,15 @@ function App() {
     // Initialize game
     useEffect(() => {
         let cancelled = false;
+        initPromise ??= HandleGameInitialization();
 
-        async function InitializeGame() {
-            const result = await HandleGameInitialization();
-
-            if (cancelled) return;
-
-            setGlobalInfo(result);
-            setGameLoaded(true);
-        }
-
-        InitializeGame();
+        initPromise
+            .then((result) => {
+                if (cancelled) return;
+                setGlobalInfo(result);
+                setGameLoaded(true);
+            })
+            .catch((error) => console.error("Game initialization failed:", error));
 
         return () => {
             cancelled = true;

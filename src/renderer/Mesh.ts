@@ -85,7 +85,7 @@ export default class Mesh implements MeshOperations
             }
         }
 
-        this.SelectLoadModelStrategy(
+        await this.SelectLoadModelStrategy(
             p_s_ModelFile,
             p_AdditionalInformation,
             Context
@@ -124,12 +124,9 @@ export default class Mesh implements MeshOperations
             default:
             {
                 console.error(
-                    `The file type is ${p_s_FileExtensionContext}`
+                    `File Type with unknown extension: ${p_s_FileExtensionContext} was attempted to be loaded, ignoring it!`
                 )
-                throw new
-                Error(
-                    "An unknown File type was informed!"
-                )    
+               
             }
         }
     }
