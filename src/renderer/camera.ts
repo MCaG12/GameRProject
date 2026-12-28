@@ -1,4 +1,4 @@
-import type CarState from "../FrontEndComponents/interface/CarState";
+import type CarState from "../Networking/interface/CarState";
 import Matrix from "./Matrix";
 import Vector3d from "./Vector3d";
 

@@ -1,6 +1,6 @@
 import type Translation from "../../../renderer/Transform";
 import Vector3d from "../../../renderer/Vector3d";
-import type CarState from "../../interface/CarState";
+import type CarState from "../../../Networking/interface/CarState";
 
 const c_n_Deg_ModelOffSet = 90;
 

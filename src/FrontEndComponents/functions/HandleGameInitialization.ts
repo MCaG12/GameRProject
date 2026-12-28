@@ -8,7 +8,7 @@ import Translation from "../../renderer/Transform";
 
 import Vector3d from "../../renderer/Vector3d";
 import type CarInformation from "../interface/CarInformation";
-import type CarState from "../interface/CarState";
+import type CarState from "../../Networking/interface/CarState";
 import type GlobalStates from "../interface/GlobalStates";
 import { c_CarColorOne, c_CarColorTwo, c_DebugBlack, c_DebugPink, c_SkyColor } from "./GameInitialization/colors";
 

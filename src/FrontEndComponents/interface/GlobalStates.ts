@@ -3,7 +3,7 @@ import type Display from "../../renderer/Display";
 import type SceneObject from "../../renderer/interface/SceneObject";
 import type ScreenCoordinate from "../../renderer/interface/ScreenCoordinate";
 import type Vector3d from "../../renderer/Vector3d";
-import type CarState from "./CarState";
+import type CarState from "../../Networking/interface/CarState";
 
 export default interface GlobalStates
 {

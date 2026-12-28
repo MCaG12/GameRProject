@@ -1,5 +1,5 @@
 import type CarAction from "../../interface/CarAction";
-import type CarState from "../../interface/CarState";
+import type CarState from "../../../Networking/interface/CarState";
 
 const FrictionTest : number = 8.0;
 const MaximumVelocity : number = 20;
