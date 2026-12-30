@@ -3,9 +3,10 @@ import type { WebSocket } from "ws";
 
 import type Player from "./interface/Player";
 import type PlayerAction from "./interface/PlayerAction";
-import { ParseMessageAbstract, ParsePlayerAction } from "./parseMessage/parseMessage";
+import { ParseMessageAbstract } from "./messages/parseMessage/parseMessage";
 import handleUpdatePlayer from "./handleUpdatePlayer";
-import { selectParsingFactory } from "./parseMessage/selectParsingFactory";
+import { selectParsingFactory } from "./messages/parseMessage/selectParsingFactory";
+import ExtractMessageIntext from "./messages/ExtractMessageIntent";
 
 const ServerPlayerConnections = new Map<WebSocket, Player>();
 
@@ -26,25 +27,22 @@ ServerSocket.on("connection", (clientSocket) =>
     clientSocket.on("message", (clientMessage) => {
         const parsedClientMessage : string = String(clientMessage);
 
-        const EndOfIntentIndex : number =
-        parsedClientMessage.indexOf(" ");
+        const MessageIntent = ExtractMessageIntext(parsedClientMessage);
 
-        const MessageIntent : string = 
-        parsedClientMessage.substring(0, EndOfIntentIndex);
-        
         // message after the INTENT
         const ClippedMessage : string =
         parsedClientMessage.substring(
-            EndOfIntentIndex, parsedClientMessage.length
+            parsedClientMessage.indexOf(" "), 
+            parsedClientMessage.length
         );
 
-        const MessageParse : ParseMessageAbstract | undefined = 
+        const MessageParser : ParseMessageAbstract | undefined = 
         selectParsingFactory(MessageIntent);
 
-        if(MessageParse != undefined)
+        if(MessageParser != undefined)
         {
             const ParsedMessage : PlayerAction =
-            MessageParse.ParseMessageToObject(ClippedMessage);
+            MessageParser.ParseMessageToObject(ClippedMessage);
 
             const PlayerInfo : Player | undefined = 
             ServerPlayerConnections.get(clientSocket);

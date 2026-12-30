@@ -1,5 +1,5 @@
-import { c_s_PlayerInput } from "../constants/Intents";
-import { ParsePlayerAction, type ParseMessageAbstract } from "./parseMessage";
+import { c_s_PlayerInput, c_s_Snapshot } from "../../constants/Intents";
+import { ParsePlayerAction, ParseServerSnapshot, type ParseMessageAbstract } from "./parseMessage";
 
 export function selectParsingFactory(
     p_s_Intent : string,
@@ -13,6 +13,11 @@ export function selectParsingFactory(
         {
             result = new ParsePlayerAction;
             break;
+        }
+        case c_s_Snapshot:
+        {
+            result = new ParseServerSnapshot;
+            break;   
         }
         default:
         {

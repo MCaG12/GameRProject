@@ -3,6 +3,7 @@
 
 export const c_s_PlayerInput = "INPUT";
 export const c_s_Snapshot    = "SNAPSHOT";
+export const c_s_ListLobby   = "LISTROOMS";
 //export const c_s_PlayerInput = "INPUT";
 
 export const c_n_PlayerInputIntentCode = 0;
@@ -25,3 +26,7 @@ export const c_n_PlayerCountIndex       : number = 0;
 export const c_n_PlayerIdIndex          : number = 1;
 export const c_n_PlayerCarStateIndex    : number = 2;
 
+
+//SERVER LISTROOMS INTENTION STRING INDEXES
+// STRING FORMAT IS
+// LISTROOMS roomId PlayerCount .... Keep going for all Rooms

@@ -1,14 +1,13 @@
 
-import { c_n_PlayerCarStateIndex, c_n_PlayerCountIndex, c_n_PlayerIdIndex } from "../constants/Intents";
-import { c_n_PlayerSeqIndex, c_n_PlayerSteerIndex, c_n_PlayerThrottleIndex } from "../constants/PlayerConsts";
-import type CarState from "../interface/CarState";
-import type Player from "../interface/Player";
-import type PlayerAction from "../interface/PlayerAction";
+import { c_n_PlayerCarStateIndex, c_n_PlayerCountIndex, c_n_PlayerIdIndex } from "../../constants/Intents";
+import { c_n_PlayerSeqIndex, c_n_PlayerSteerIndex, c_n_PlayerThrottleIndex } from "../../constants/PlayerConsts";
+import type CarState from "../../interface/CarState";
+import type PlayerAction from "../../interface/PlayerAction";
 
 export abstract class ParseMessageAbstract
 {
     abstract  ParseMessageToObject( 
-        p_s_message : [string]
+        p_s_message : string
     ) : any  
 }
 
@@ -16,18 +15,19 @@ export class ParsePlayerAction extends ParseMessageAbstract
 {
     ParseMessageToObject
     (
-        p_s_message : [string]
+        p_s_message : string
     ) : PlayerAction 
     {
+        const parsedMessage : string[] = p_s_message.split(" ");
         let result : PlayerAction = {} as PlayerAction;
 
-        result.PlayerSeq = Number(p_s_message[c_n_PlayerSeqIndex]);
+        result.PlayerSeq = Number(parsedMessage[c_n_PlayerSeqIndex]);
         
         result.PlayerAction.n_Steer    
-        = Number(p_s_message[c_n_PlayerThrottleIndex])
+        = Number(parsedMessage[c_n_PlayerThrottleIndex])
 
         result.PlayerAction.n_Throttle 
-        = Number(p_s_message[c_n_PlayerSteerIndex]);
+        = Number(parsedMessage[c_n_PlayerSteerIndex]);
 
         return result;
     }
@@ -37,14 +37,15 @@ export class ParseServerSnapshot extends ParseMessageAbstract
 {
     ParseMessageToObject
     (
-        p_s_message : [string]
+        p_s_message : string
     ) : Map<number, CarState>
     {
+        const parsedMessage : string[] = p_s_message.split(" ");
         let Result : Map<number, CarState> = 
         new Map<number, CarState>();
        
         const NumberPlayers : number = 
-            Number(p_s_message[c_n_PlayerCountIndex]);
+            Number(parsedMessage[c_n_PlayerCountIndex]);
 
         const offsetToPlayerInfosIndex = 2;
 
@@ -63,10 +64,10 @@ export class ParseServerSnapshot extends ParseMessageAbstract
                 c_n_PlayerCarStateIndex + OffsetPlayerIndex;
             
             const CurrentPlayerId : number =
-                Number(p_s_message[n_CurrentPlayerIdIndex]);
+                Number(parsedMessage[n_CurrentPlayerIdIndex]);
 
             const CurrentPlayer : CarState = 
-                JSON.parse(p_s_message[n_CurrentPlayerCarStateIndex]);
+                JSON.parse(parsedMessage[n_CurrentPlayerCarStateIndex]);
 
             Result.set(CurrentPlayerId, CurrentPlayer);
 
@@ -75,3 +76,14 @@ export class ParseServerSnapshot extends ParseMessageAbstract
         return Result;
     }
 }
+
+export class parseServerLobbies extends ParseMessageAbstract
+{
+    ParseMessageToObject
+    (
+        p_s_message : string
+    ) : [[number, number]] //ROOMID, PLAYERS
+    {
+        const result : [[number, number]];
+        
+    }
