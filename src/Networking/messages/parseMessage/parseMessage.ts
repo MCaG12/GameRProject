@@ -87,3 +87,20 @@ export class parseServerLobbies extends ParseMessageAbstract
         const result : [[number, number]];
         
     }
+}
+
+export class ParseJoinAction extends ParseMessageAbstract
+{
+    ParseMessageToObject
+    (
+        p_s_message : string
+    ) : number //ROOMID, PLAYERS
+    {
+        let result : number;
+
+        p_s_message.trim();
+        result = Number(p_s_message);
+
+        return result; 
+    }
+}

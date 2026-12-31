@@ -1,5 +1,5 @@
-import { c_s_PlayerInput, c_s_Snapshot } from "../../constants/Intents";
-import { ParsePlayerAction, ParseServerSnapshot, type ParseMessageAbstract } from "./parseMessage";
+import { c_s_JoinLobby, c_s_PlayerInput, c_s_Snapshot } from "../../constants/Intents";
+import { ParseJoinAction, ParsePlayerAction, ParseServerSnapshot, type ParseMessageAbstract } from "./parseMessage";
 
 export function selectParsingFactory(
     p_s_Intent : string,
@@ -14,11 +14,19 @@ export function selectParsingFactory(
             result = new ParsePlayerAction;
             break;
         }
+
         case c_s_Snapshot:
         {
             result = new ParseServerSnapshot;
             break;   
         }
+
+        case c_s_JoinLobby:
+        {
+            result = new ParseJoinAction;
+            break;
+        }
+
         default:
         {
             result = undefined    

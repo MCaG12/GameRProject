@@ -3,6 +3,8 @@ import type CarState from "./interface/CarState";
 import ExtractMessageIntext from "./messages/ExtractMessageIntent";
 import { selectParsingFactory } from "./messages/parseMessage/selectParsingFactory";
 import type { ParseMessageAbstract } from "./messages/parseMessage/parseMessage";
+import { selectWritingFactory } from "./messages/writeMessage/selectWritingFactory";
+import type { WriteMessageAbstract } from "./messages/writeMessage/writeMessage";
 
 export default 
 class ClientConnection 
@@ -24,7 +26,8 @@ class ClientConnection
 
     handleServerMessage( p_s_Message : string)
     {   
-        const MessageIntent = ExtractMessageIntext(p_s_Message);
+        const MessageIntent = 
+        ExtractMessageIntext(p_s_Message);
 
         // message after the INTENT
         const ClippedMessage : string =
@@ -39,9 +42,28 @@ class ClientConnection
         if(MessageParser != undefined)
         {
             this.PlayersAndCarStates =
-            MessageParser.ParseMessageToObject(ClippedMessage);
+            MessageParser.ParseMessageToObject(
+                ClippedMessage
+            );
 
         }
     }  
+
+    handleSendMessage( 
+        p_s_PlayerMessageIntent : string,
+        p_s_PlayerMessageContent : any 
+    ) : void 
+    {
+
+        const MessageWriter : WriteMessageAbstract | undefined = 
+        selectWritingFactory(p_s_PlayerMessageIntent);
+
+        if(!MessageWriter) return;
+
+        const MessageWritten : string = 
+        MessageWriter.WriteObjectToMessage(p_s_PlayerMessageContent)
+
+        this.ConnectionToServer.send(MessageWritten);
+    }
 
 }
