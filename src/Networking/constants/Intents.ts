@@ -8,6 +8,7 @@ export const c_s_ListLobby   = "LISTROOMS";
 export const c_s_JoinLobby   = "JOIN";
 export const c_s_CreateLobby = "CREATE";
 export const c_s_Leave       = "LEAVE";
+export const c_s_Initialize  = "INITIALIZE"
 
 export const c_n_PlayerInputIntentCode = 0;
 export const c_n_SnapShotIntentCode    = 1;
@@ -46,5 +47,25 @@ export const c_n_RoomIdIndex : number = 0;
 
 //SERVER LEAVE INTENTION STRING INDEXES
 // STRING FORMAT IS
-// LEAVE SIMPLE AS THAT
+// LEAVE  -> SIMPLE AS THAT
+
+//INPUT INTENTION STRING INDEXES
+// STRING FORMAT IS
+// INITIALIZE 
+// PLAYERCOUNT
+// PLAYERID 
+// PLAYERX, PLAYERY, PLAYERZ, 
+// PLAYERCOLORRED, PLAYERCOLORGREEN, PLAYERCOLORBLUE
+// REPEAT THIS FOR ALL PLAYERS
+
+export const c_n_InitializePlayerCountIndex = 1;
+export const c_n_InitializePlayerIdIndex    = 2;
+
+export const c_n_InitializePlayerXIndex     = 3;
+export const c_n_InitializePlayerYIndex     = 4;
+export const c_n_InitializePlayerZIndex     = 5;
+
+export const c_n_InitializePlayerRedIndex  = 6;
+export const c_n_InitializePlayerGreenIndex = 7;
+export const c_n_InitializePlayerBlueIndex   = 8;
 

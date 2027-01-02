@@ -13,15 +13,14 @@ import { c_s_CreateLobby, c_s_JoinLobby, c_s_Leave, c_s_PlayerInput, c_s_Snapsho
 import type Room from "./interface/Room";
 import { selectWritingFactory } from "./messages/writeMessage/selectWritingFactory";
 import { TICK_RATE } from "./constants/GameLogicConsts";
-
-const c_n_PlayersIndex = 1;
+import handleUpdatePlayerAction from "./handleUpdatePlayerAction";
 
 //TODO UPDATE PLAYER SO IT HAS A PLACE TO REMEMBER ITS LAST ACTION ADN THEN 
 //UPDATE PLAYERS PROCESSES THAT
 
 //const ServerPlayerConnections = new Map<WebSocket, Player>();
 
-const ServerSocket : WebSocketServer = new WebSocketServer;
+const ServerSocket : WebSocketServer = new WebSocketServer({ port: 8080 });
 const Lobby : LobbyHandler = new LobbyHandler;
 
 let tick = 1;
@@ -92,7 +91,7 @@ ServerSocket.on("connection", (clientSocket) =>
                 const ParsedMessage : PlayerAction =
                 MessageParser!.ParseMessageToObject(ClippedMessage);
 
-                handleUpdatePlayer(PlayerInfo, ParsedMessage);
+                handleUpdatePlayerAction(PlayerInfo, ParsedMessage);
                 
                 break;
             }
@@ -131,6 +130,17 @@ setInterval(() => {
 
     for (const GameRoom of Lobby.LobbyRooms.values()) 
     {
+        for (const Player of GameRoom.RoomPlayerConnections.keys())
+        {
+            const PlayerInfo = 
+            GameRoom.RoomPlayerConnections.get(Player);
+
+            if(!PlayerInfo) 
+                continue;
+
+            handleUpdatePlayer(PlayerInfo, PlayerInfo.PlayerAction);
+
+        }
         const Intent : string = c_s_Snapshot;
         const SnapShotWrite = selectWritingFactory(Intent);
         
@@ -140,12 +150,12 @@ setInterval(() => {
         const WrittenLobbySnapshot : string =
         SnapShotWrite.WriteObjectToMessage(GameRoom)
 
-        // TODO SEND THE WRITTENLOBBY MESSAGE TO ALL PLAYERS
         for (const Player of GameRoom.RoomPlayerConnections.keys())
         {
             if (Player.readyState === WebSocket.OPEN) 
-                Player.send(WrittenLobbySnapshot);
+                Player.send(WrittenLobbySnapshot);  
         }
+
     }
 
 }, 1000 / TICK_RATE);

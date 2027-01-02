@@ -1,5 +1,5 @@
-import { c_s_JoinLobby, c_s_Leave, c_s_PlayerInput, c_s_Snapshot, c_s_Welcome } from "../../constants/Intents";
-import { WriteJoinMessage, WriteLeaveMessage, WritePlayerInputMessage, WriteWelcomeMessage, type WriteMessageAbstract } from "./writeMessage";
+import { c_s_Initialize, c_s_JoinLobby, c_s_Leave, c_s_PlayerInput, c_s_Snapshot, c_s_Welcome } from "../../constants/Intents";
+import { WriteInitializeMessage, WriteJoinMessage, WriteLeaveMessage, WritePlayerInputMessage, WriteSnapShotMessage, WriteWelcomeMessage, type WriteMessageAbstract } from "./writeMessage";
 
 
 export function selectWritingFactory(
@@ -37,6 +37,12 @@ export function selectWritingFactory(
         case c_s_Snapshot:
         {
             result = new WriteSnapShotMessage;
+            break;
+        }
+
+        case c_s_Initialize:
+        {
+            result = new WriteInitializeMessage;
             break;
         }
 

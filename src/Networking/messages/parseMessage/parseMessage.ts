@@ -23,10 +23,10 @@ export class ParsePlayerAction extends ParseMessageAbstract
 
         result.PlayerSeq = Number(parsedMessage[c_n_PlayerSeqIndex]);
         
-        result.PlayerAction.n_Steer    
+        result.n_Steer    
         = Number(parsedMessage[c_n_PlayerThrottleIndex])
 
-        result.PlayerAction.n_Throttle 
+        result.n_Throttle 
         = Number(parsedMessage[c_n_PlayerSteerIndex]);
 
         return result;
@@ -77,17 +77,17 @@ export class ParseServerSnapshot extends ParseMessageAbstract
     }
 }
 
-export class parseServerLobbies extends ParseMessageAbstract
-{
-    ParseMessageToObject
-    (
-        p_s_message : string
-    ) : [[number, number]] //ROOMID, PLAYERS
-    {
-        const result : [[number, number]];
+// export class parseServerLobbies extends ParseMessageAbstract
+// {
+//     ParseMessageToObject
+//     (
+//         p_s_message : string
+//     ) : [[number, number]] //ROOMID, PLAYERS
+//     {
+//         const result : [[number, number]];
         
-    }
-}
+//     }
+// }
 
 export class ParseJoinAction extends ParseMessageAbstract
 {
