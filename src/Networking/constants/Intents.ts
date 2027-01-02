@@ -59,13 +59,14 @@ export const c_n_RoomIdIndex : number = 0;
 // REPEAT THIS FOR ALL PLAYERS
 
 export const c_n_InitializePlayerCountIndex = 1;
-export const c_n_InitializePlayerIdIndex    = 2;
 
-export const c_n_InitializePlayerXIndex     = 3;
-export const c_n_InitializePlayerYIndex     = 4;
-export const c_n_InitializePlayerZIndex     = 5;
+export const c_n_InitializePlayerIdIndex    = 8;
 
-export const c_n_InitializePlayerRedIndex  = 6;
-export const c_n_InitializePlayerGreenIndex = 7;
-export const c_n_InitializePlayerBlueIndex   = 8;
+export const c_n_InitializePlayerXIndex     = 9;
+export const c_n_InitializePlayerYIndex     = 10;
+export const c_n_InitializePlayerZIndex     = 11;
+
+export const c_n_InitializePlayerRedIndex  = 12;
+export const c_n_InitializePlayerGreenIndex = 13;
+export const c_n_InitializePlayerBlueIndex   = 14;
 

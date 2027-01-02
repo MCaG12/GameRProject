@@ -73,6 +73,7 @@ ServerSocket.on("connection", (clientSocket) =>
 
             case c_s_PlayerInput:
             {
+                console.log("test")
                 const PlayersRoom : number | undefined = 
                 Lobby.RoomOfConnection.get(clientSocket)
 

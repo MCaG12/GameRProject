@@ -9,7 +9,7 @@ socket.on("open", () =>
 {
     console.log("connected");
     socket.send("CREATE ");
-    setInterval(() => socket.send(`INPUT ${++seq} 1 0`), 50);  
+    // SHUT UPsetInterval(() => socket.send(`INPUT ${++seq} 1 0`), 50);  
 });
 
 socket.on("message", (data) => console.log(String(data)));

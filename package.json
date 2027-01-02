@@ -11,6 +11,9 @@
     "runTestClient" : 
       "tsx ./tests/unitTests/Networking/fakePlayerTest.ts",
 
+    "runTestClient2" : 
+      "tsx ./tests/unitTests/Networking/fakePlayer2Test.ts",
+
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",

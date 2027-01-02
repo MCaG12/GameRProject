@@ -1,4 +1,5 @@
 import { c_n_FloorFriction, c_n_GameDT, c_n_MaximumVelocity, c_n_TurnRate } from "./constants/GameLogicConsts";
+import type CarState from "./interface/CarState";
 import type Player from "./interface/Player";
 import type PlayerAction from "./interface/PlayerAction";
 
@@ -8,8 +9,8 @@ function handleUpdatePlayer(
     p_PlayerAction : PlayerAction
 ) : void
 {
-    let CurrentPlayerAction = p_PlayerAction.PlayerAction;
-    let CurrentPlayerCarState = p_PlayerInfo.PlayerCarState
+    let CurrentPlayerAction : PlayerAction = p_PlayerAction;
+    let CurrentPlayerCarState : CarState = p_PlayerInfo.PlayerCarState
     
     let Speed = CurrentPlayerCarState.n_Speed;
     

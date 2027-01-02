@@ -62,7 +62,7 @@ export default class LobbyHandler
             PlayerId: this.CurrentPlayerId,
             PlayerCarState: {
                 Position: new Vector3d(0,0,0),
-                n_FaceDegrees: 0,
+                n_FaceDegrees: 90,
                 n_Speed: 0,
                 c_n_Acceleration: 0
             },
@@ -72,6 +72,8 @@ export default class LobbyHandler
                 n_Steer: 0
             }
         };
+
+        this.CurrentPlayerId++;
 
         this.LobbyRooms.get(CurrentRoomId)!
         .RoomPlayerConnections.set(p_Socket, NewPlayer);
@@ -83,12 +85,30 @@ export default class LobbyHandler
         this.SendLobbies();
     }
 
-    JoinLobby( p_Lobby : Room, p_Socket : WebSocket )
+    JoinLobby( p_LobbyNumber : number, p_Socket : WebSocket )
     {
-        if(p_Lobby.RoomPlayerConnections.size < c_n_MaxPlayers)
+        const p_Lobby : Room | undefined = this.LobbyRooms.get(p_LobbyNumber)
+
+        if(!p_Lobby || p_Lobby.RoomPlayerConnections.size >= c_n_MaxPlayers)
             return;
 
-        const NewPlayer : Player = {} as Player; 
+        const NewPlayer: Player = 
+        {
+            PlayerId: this.CurrentPlayerId,
+            PlayerCarState: {
+                Position: new Vector3d(0,0,0),
+                n_FaceDegrees: 90,
+                n_Speed: 0,
+                c_n_Acceleration: 0
+            },
+            PlayerAction: {
+                PlayerSeq: 1,
+                n_Throttle: 0,
+                n_Steer: 0
+            }
+        };
+
+        this.CurrentPlayerId++;
 
         this.ConnectionsInHallway.delete(p_Socket);
 
@@ -98,10 +118,17 @@ export default class LobbyHandler
 
         if(p_Lobby.RoomPlayerConnections.size == c_n_MaxPlayers)
         {
+            //UPDATE STATE OF LOBBY
             p_Lobby.RoomGameState = c_n_InitializingGameState;
+            this.initializeRoom(p_Lobby);
         }
 
-        this.SendLobbies();
+        else
+        {
+            this.SendLobbies();
+        }
+
+
     }
 
     leave (p_Connection : WebSocket)
@@ -162,14 +189,21 @@ export default class LobbyHandler
 
         if(!messageWriter) return;
 
-        let result : string = 
+        let InitializationMessage : string = 
             messageWriter.WriteObjectToMessage(
                 p_Lobby.RoomPlayerConnections.keys(),
                 StartingPositions,
                 CarColors
             );
 
-        return result;
+        for ( const Player of p_Lobby.RoomPlayerConnections.keys())
+        {
+            Player.send(InitializationMessage)   
+        }
+
+        //UPDATE STATE OF LOBBY
+        p_Lobby.RoomGameState = c_n_MainGameState;
+
     }
 
 }

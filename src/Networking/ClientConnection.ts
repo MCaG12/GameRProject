@@ -2,9 +2,10 @@ import { WebSocket } from "ws";
 import type CarState from "./interface/CarState";
 import ExtractMessageIntext from "./messages/ExtractMessageIntent";
 import { selectParsingFactory } from "./messages/parseMessage/selectParsingFactory";
-import type { ParseMessageAbstract } from "./messages/parseMessage/parseMessage";
+import { ParseInitializationAction, ParseServerSnapshot, type ParseMessageAbstract } from "./messages/parseMessage/parseMessage";
 import { selectWritingFactory } from "./messages/writeMessage/selectWritingFactory";
 import type { WriteMessageAbstract } from "./messages/writeMessage/writeMessage";
+import type PlayerInitialization from "./interface/PlayerInitialization";
 
 export default 
 class ClientConnection 
@@ -13,6 +14,9 @@ class ClientConnection
 
     PlayersAndCarStates : Map<number, CarState> = 
     new Map<number, CarState>(); 
+
+    PlayersAndInitializedValues : Map<number , PlayerInitialization> =
+    new Map<number , PlayerInitialization>;
 
     connect( p_s_URL : string )
     {
@@ -41,10 +45,22 @@ class ClientConnection
 
         if(MessageParser != undefined)
         {
-            this.PlayersAndCarStates =
-            MessageParser.ParseMessageToObject(
-                ClippedMessage
-            );
+
+            if(MessageParser instanceof ParseServerSnapshot)
+            {
+                this.PlayersAndCarStates =
+                    MessageParser.ParseMessageToObject(
+                        ClippedMessage
+                ); 
+            }
+            
+            else if(MessageParser instanceof ParseInitializationAction)
+            {
+                this.PlayersAndInitializedValues =
+                    MessageParser.ParseMessageToObject(
+                        ClippedMessage
+                ); 
+            }
 
         }
     }  
